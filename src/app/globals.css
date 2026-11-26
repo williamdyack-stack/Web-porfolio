@@ -1,0 +1,302 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — docs/figma-audit.md §1 and docs/design-brief.md.
+ * Never add values here that aren't in the brief or Figma.
+ */
+@theme {
+  /* Reset Tailwind's default palette and fonts: only Figma tokens exist. */
+  --color-*: initial;
+  --font-*: initial;
+
+  /* Colours ("Colours" variables) */
+  --color-ink: #000000;
+  --color-muted: #a7a7a7;
+  --color-active: #0000ee;
+  --color-paper: #ffffff;
+  --color-diffuse: rgb(255 255 255 / 0.6);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* 1 spacing unit = 1px, so utilities read like Figma (p-32, gap-20, mb-120). */
+  --spacing: 1px;
+
+  /* Fonts — Adobe Fonts kit ygh0onp. Family names to be verified against the kit CSS. */
+  --font-serif: "times-new-roman", "Times New Roman", Tinos, "Liberation Serif", Times, serif;
+  --font-sans: "neue-haas-unica", "Neue Haas Unica W1G", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* Motion — one curve site-wide */
+  --ease-snap: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Slight overshoot — index name reveal only (William 2026-11-25). */
+  --ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+  /* Strong ease-out for things appearing/disappearing (fades, reveals) — emil-design-eng. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Glass/Blur 8 */
+  --blur-glass: 8px;
+}
+
+:root {
+  /* Spacing variables ("Spacing") */
+  --space-4: 4px;
+  --space-12: 12px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-50: 50px;
+  --space-64: 64px;
+  --space-66: 66px;
+  --space-96: 96px;
+  --space-120: 120px;
+  --tap: 44px;
+
+  /* Desktop page grid: 5 × 5, 20px gaps, 32px top/right/bottom padding, 0 left. */
+  --gap: 20px;
+  --pad: 32px;
+  /* Column 1: 100px at 834 → 291.2px at 1440 (linear). */
+  --col1: clamp(100px, calc(100px + (100vw - 834px) * 0.3155), 291.2px);
+  /* Rows share the window height; stop shrinking below ~800px tall (index must fit). */
+  --page-h: max(800px, 100dvh);
+  --row: calc((var(--page-h) - 2 * var(--pad) - 4 * var(--gap)) / 5);
+  /* Banner line (WILLIAM_WALLACE_DYACK / clock / hero top) = top of grid row 2. */
+  --banner-y: calc(var(--pad) + var(--row) + var(--gap));
+}
+
+/* Figma text styles */
+@utility text-serifs {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+@utility text-content-header {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 18px;
+  text-transform: uppercase;
+}
+@utility text-content-body {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 10px;
+  line-height: 14px;
+}
+/* "Email pressed": 400/321 at 1440 → scales with viewport */
+@utility text-email-flash {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: calc(400 / 1440 * 100vw);
+  line-height: calc(321 / 400);
+  letter-spacing: -0.07em;
+}
+/* "Iphone Email Pressed": 115/96 at 393 */
+@utility text-email-flash-mobile {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: calc(115 / 393 * 100vw);
+  line-height: calc(96 / 115);
+  letter-spacing: -0.04em;
+}
+/* "Language picker": fixed size at every width */
+@utility text-lang-picker {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 202px;
+  line-height: 211px;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+@utility text-lang-picker-mobile {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 83px;
+  line-height: 89px;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+/* Same columns as the page grid, no rows (for in-flow and fixed layers that must line up with it). */
+@utility page-cols {
+  display: grid;
+  grid-template-columns: var(--col1) repeat(4, minmax(0, 1fr));
+  column-gap: var(--gap);
+  padding-right: var(--pad);
+}
+
+/*
+ * Frosted glass (DIFFUSE_TOP / DIFFUSE_BOTTOM): Glass/Blur 8 over a white gradient — solid white at the
+ * screen edge, fading to the 60% `diffuse` fill at the band's inner edge, so content is more obscured the
+ * further it slides behind the glass (William 2026-11-25).
+ */
+@utility glass {
+  background: var(--color-diffuse);
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  backdrop-filter: blur(var(--blur-glass));
+}
+@utility glass-top {
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  backdrop-filter: blur(var(--blur-glass));
+  background: linear-gradient(to bottom, var(--color-paper), var(--color-diffuse));
+}
+@utility glass-bottom {
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  backdrop-filter: blur(var(--blur-glass));
+  background: linear-gradient(to top, var(--color-paper), var(--color-diffuse));
+}
+
+@utility page-grid {
+  display: grid;
+  grid-template-columns: var(--col1) repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(5, var(--row));
+  gap: var(--gap);
+  padding: var(--pad) var(--pad) var(--pad) 0;
+  min-height: var(--page-h);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Pressables: no 300ms tap delay, no grey tap flash, no accidental text selection on double-click. */
+  button,
+  a {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    user-select: none;
+  }
+  /* Keyboard focus is visible (outline doesn't affect layout); mouse clicks show nothing. */
+  :where(button, a, [tabindex]):focus-visible {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Desktop: no page rubber-banding (the landing is a fixed composition). Touch keeps native behaviour. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+/*
+ * Link states (brief: Link states and hover microinteractions).
+ * grey → black on hover → blue on press. Colour changes use plain `ease` (emil-design-eng: hover/colour → ease),
+ * 150ms in, 200ms back.
+ * Hover only on real pointers; touch goes straight to the pressed state.
+ */
+.link-states {
+  transition: color 200ms ease;
+}
+.link-states:active {
+  color: var(--color-active);
+}
+@media (hover: hover) and (pointer: fine) {
+  .link-states:not(.text-active):hover {
+    color: var(--color-ink);
+    transition-duration: 150ms;
+  }
+}
+
+/* Project index lines: colour change only (hover lift removed by William 2026-11-25). */
+.index-line {
+  transition: color 200ms ease;
+}
+.index-line:active {
+  color: var(--color-active);
+}
+@media (hover: hover) and (pointer: fine) {
+  .index-line:not(.text-active):hover {
+    color: var(--color-ink);
+    transition-duration: 150ms;
+  }
+}
+
+/*
+ * Index name reveal (William 2026-11-25): hovering a number — or opening its group — unravels the
+ * name out of the number: clipped at the number's edge, sliding out with a slight spring, easing back on leave.
+ * Hover is a tens-of-times-a-day interaction, so it stays under 300ms; the exit is faster than the entrance.
+ */
+.index-name {
+  display: inline-block;
+  vertical-align: top;
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+  transform: translateX(-0.75em);
+  pointer-events: none;
+  transition:
+    clip-path 200ms var(--ease-out),
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+.index-name[data-revealed="true"] {
+  clip-path: inset(0 -1em 0 0);
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-out), var(--ease-out), var(--ease-spring);
+}
+@media (prefers-reduced-motion: reduce) {
+  .index-name {
+    clip-path: none;
+    transition: opacity 200ms ease;
+  }
+}
+
+/* Group-header underline: fades in on hover, stays while the group is open. */
+.bulge-underline {
+  opacity: 0;
+  transition: opacity 150ms var(--ease-out);
+}
+.bulge-underline[data-visible="true"] {
+  opacity: 1;
+}
+
+/* While a project is open the landing stays put underneath; only the content column scrolls (the page scrolls). */
+html:has([data-project-panel]) .landing-root {
+  position: fixed;
+  inset: 0;
+}
+
+/* SECTION_LABEL swap: old label fades out, new one fades in. */
+.section-label {
+  transition: opacity 150ms var(--ease-snap);
+}
+.section-label[data-visible="false"] {
+  opacity: 0;
+}
+
+/* Clock ⇄ date swap: quick crossfade; a 2px blur on the outgoing label blends the two states into one. */
+.clock-fade {
+  opacity: 0;
+  filter: blur(2px);
+  transition:
+    opacity 200ms var(--ease-out),
+    filter 200ms var(--ease-out);
+}
+.clock-fade[data-visible="true"] {
+  opacity: 1;
+  filter: none;
+}
+
+/* Reduced motion: every animation becomes a fade (no movement). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+  .motion-move {
+    transform: none !important;
+  }
+}

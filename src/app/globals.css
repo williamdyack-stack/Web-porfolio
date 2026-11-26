@@ -513,16 +513,8 @@ html:has([data-project-panel]) .landing-root {
     visibility: visible;
   }
 }
-/* Held on plain white until Unica Bold has loaded (set/cleared by LOADER_SCRIPT; max 1.5 s). */
-html.loader-wait .site-loader,
-html.loader-wait .loader-word {
-  animation-play-state: paused;
-}
-html.loader-wait .loader-word {
-  visibility: hidden !important;
-}
-/* Once per visit, and never with reduced motion. */
-html.no-loader .site-loader {
+/* Once per visit (a replay from the name is never hidden), and never with reduced motion. */
+html.no-loader .site-loader:not(.site-loader-replay) {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Clock } from "@/components/landing/Clock";
 import { ProjectMedia } from "@/components/ProjectMedia";
+import { NameButton } from "@/components/site/NameButton";
 import { useSiteUI } from "@/components/site/SiteUI";
 import { getProject, groups, indexLine, indexName, numberLabel, portrait, projects } from "@/content/projects";
 import type { Group, Media } from "@/content/types";
@@ -74,6 +75,13 @@ export function MobileSite() {
     }
     if (pagePrev === "gallery" && page === "project") setSavedScroll((v) => ({ ...v, gallery: window.scrollY }));
     if (page === "landing") setFrozenAt(null);
+  }
+  // Pressing the name (goHome): close the menu (even when already on "/") and land at the top of the list.
+  const [lastHome, setLastHome] = useState(ui.homeId);
+  if (ui.homeId !== lastHome) {
+    setLastHome(ui.homeId);
+    setMenuOpen(false);
+    setSavedScroll((v) => ({ ...v, landing: 0 }));
   }
   const prevPage = useRef<Page>(page);
   const projectFrom = useRef<"landing" | "gallery">("landing");
@@ -351,9 +359,13 @@ export function MobileSite() {
           </span>
         </button>
         <div ref={bannerRef} className="absolute inset-x-0 flex justify-center" style={{ top: "var(--m-y-156)" }}>
-          <p className={`text-serifs whitespace-nowrap ${page === "project" ? "text-active" : "text-ink"}`} translate="no">
-            {banner}
-          </p>
+          {page === "project" ? (
+            <p className="text-serifs whitespace-nowrap text-active" translate="no">
+              {banner}
+            </p>
+          ) : (
+            <NameButton className="pointer-events-auto text-ink" />
+          )}
         </div>
         {(page === "project" || page === "about" || page === "gallery") && (
           <div ref={escRef} className="absolute inset-x-0 flex justify-center" style={{ top: "calc(var(--m-y-195) - 15px)" }}>

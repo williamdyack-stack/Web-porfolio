@@ -1,3 +1,4 @@
+import { NameButton } from "@/components/site/NameButton";
 import { Clock } from "./Clock";
 import { LeftNav } from "./LeftNav";
 import { ProjectIndex } from "./ProjectIndex";
@@ -13,8 +14,8 @@ export function Landing() {
       <div className="flex items-start" style={{ gridColumn: 1, gridRow: 2 }}>
         <Clock />
       </div>
-      <h1 className="text-serifs whitespace-nowrap" style={{ gridColumn: 2, gridRow: 2 }} translate="no">
-        WILLIAM_WALLACE_DYACK
+      <h1 className="flex items-start" style={{ gridColumn: 2, gridRow: 2 }}>
+        <NameButton className="text-ink" />
       </h1>
 
       {/* Left column: ABOUT (row 3), EMAIL (row 4), ENGLISH top / GALLERY ⇄ LIST bottom of row 5 */}

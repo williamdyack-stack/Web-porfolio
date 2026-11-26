@@ -1,59 +1,84 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { LOADER_WORDS } from "./loaderWords";
+
 /**
  * Opening loader — DESKTOP / LOADING_01, _02, _03 (293:397, 293:442, 293:444).
- * WILLIAM → WALLACE → DYACK, ~333ms each with hard cuts (no fades), 1 s in total, then a hard cut to the landing.
- * Pure CSS (`site-loader` in globals.css) so it plays from the first paint, before hydration.
- * Once per visit: LOADER_SCRIPT (in <head>) hides it before paint when it has already played in this tab
- * or when the visitor prefers reduced motion. `played` stops it replaying when the root layout re-renders
- * client-side (e.g. switching language).
+ * WILLIAM → WALLACE → DYACK, ~333ms each with hard cuts (no fades), 1 s in total, then a hard cut to the page.
+ * - The words are vector outlines exported from Figma (no web font → no wait, exact Figma shapes).
+ * - Pure CSS timeline (`site-loader` in globals.css), so it plays from the first paint, before hydration.
+ * - Once per visit: LOADER_SCRIPT (in <head>) hides it before paint if it already played in this tab, or with
+ *   reduced motion. `played` is set as soon as the first loader mounts (playing or skipped), so a root layout
+ *   rendered later in the same visit — e.g. after switching language — never shows it again.
+ * - Pressing WILLIAM_WALLACE_DYACK replays it (`replayLoader()`), while the site resets to the landing underneath.
  */
 let played = false;
 
 export const LOADER_KEY = "wwd-loader-played";
-/**
- * Runs before first paint, after the Adobe Fonts stylesheet (so the @font-face rules exist):
- * - already played in this tab, or reduced motion → `no-loader` (hidden);
- * - otherwise `loader-wait` holds the loader on plain white until Unica Bold is ready (max 1.5 s), so the words
- *   never show in a fallback font or as invisible text, then the 1 s sequence plays. Without JS it just plays.
- */
-export const LOADER_SCRIPT = `try{var h=document.documentElement;if(sessionStorage.getItem("${LOADER_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches){h.classList.add("no-loader")}else{h.classList.add("loader-wait");var go=function(){h.classList.remove("loader-wait")};(document.fonts&&document.fonts.load?document.fonts.load('700 100px "neue-haas-unica"'):Promise.resolve()).then(go,go);setTimeout(go,1500)}sessionStorage.setItem("${LOADER_KEY}","1")}catch(e){}`;
+export const LOADER_SCRIPT = `try{var h=document.documentElement;if(sessionStorage.getItem("${LOADER_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches){h.classList.add("no-loader")}sessionStorage.setItem("${LOADER_KEY}","1")}catch(e){}`;
 
-// Word size and left edge from the frames (at 1440 wide), scaled with the window; all three 325px from the top (of 1117).
-const WORDS = [
-  { word: "WILLIAM", size: 357, left: 32 },
-  { word: "WALLACE", size: 320, left: 32 },
-  { word: "DYACK", size: 357, left: 187 },
-] as const;
+const REPLAY_EVENT = "wwd:replay-loader";
+
+/** Replays the loader (no-op with reduced motion). Returns true if it will play. */
+export function replayLoader() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  window.dispatchEvent(new Event(REPLAY_EVENT));
+  return true;
+}
 
 export function Loader() {
-  if (played) return null;
+  const [initial, setInitial] = useState(!played);
+  const [replay, setReplay] = useState(0); // >0 while a replay is showing (also its remount key)
+
+  useEffect(() => {
+    played = true;
+    // Skipped before paint (already played in this tab / reduced motion): it never animates, so drop it now.
+    // (Can't be decided during render: the class is set by the pre-paint script, after the server HTML.)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync with the pre-paint script's result
+    if (document.documentElement.classList.contains("no-loader")) setInitial(false);
+  }, []);
+
+  useEffect(() => {
+    const onReplay = () => setReplay((n) => n + 1);
+    window.addEventListener(REPLAY_EVENT, onReplay);
+    return () => window.removeEventListener(REPLAY_EVENT, onReplay);
+  }, []);
+
+  const end = (isReplay: boolean) => {
+    if (isReplay) setReplay(0);
+    else setInitial(false);
+  };
+
+  return (
+    <>
+      {initial && <Words className="site-loader" onEnd={() => end(false)} />}
+      {replay > 0 && <Words key={replay} className="site-loader site-loader-replay" onEnd={() => end(true)} />}
+    </>
+  );
+}
+
+function Words({ className, onEnd }: { className: string; onEnd: () => void }) {
   return (
     <div
-      className="site-loader fixed inset-0 z-[100] bg-paper"
+      className={`${className} fixed inset-0 z-[100] overflow-hidden bg-paper`}
       aria-hidden
-      translate="no"
-      onAnimationEnd={(e) => {
-        if (e.target === e.currentTarget) {
-          played = true;
-          document.documentElement.classList.add("no-loader");
-        }
-      }}
+      onAnimationEnd={(e) => e.target === e.currentTarget && onEnd()}
     >
-      {WORDS.map((w) => (
-        <p
+      {LOADER_WORDS.map((w) => (
+        <svg
           key={w.word}
-          className="loader-word absolute whitespace-nowrap font-sans font-bold text-ink"
+          className="loader-word absolute"
+          viewBox={`0 0 ${w.viewBox[0]} ${w.viewBox[1]}`}
           style={{
-            left: `${(w.left / 1440) * 100}vw`,
-            top: `${(325 / 1117) * 100}dvh`,
-            fontSize: `${(w.size / 1440) * 100}vw`,
-            lineHeight: 321 / w.size,
-            letterSpacing: "-0.07em",
+            left: `${(w.x / 1440) * 100}vw`,
+            top: `${(w.y / 1117) * 100}dvh`,
+            width: `${(w.width / 1440) * 100}vw`,
+            height: "auto",
           }}
         >
-          {w.word}
-        </p>
+          <path d={w.d} fill="currentColor" className="text-ink" />
+        </svg>
       ))}
     </div>
   );

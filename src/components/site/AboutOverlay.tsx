@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ProjectMedia } from "@/components/ProjectMedia";
 import { portrait } from "@/content/projects";
+import { NameButton } from "./NameButton";
 import { useSiteUI } from "./SiteUI";
 
 const SNAP = "cubic-bezier(0.65, 0, 0.35, 1)";
@@ -96,9 +97,9 @@ export function AboutOverlay() {
 
       <div className="page-grid pointer-events-none relative h-full" style={{ minHeight: 0 }}>
         {/* Name stays crisp above the glass (decorative duplicate of the landing's h1). */}
-        <p className="text-serifs whitespace-nowrap" style={{ gridColumn: 2, gridRow: 2 }} aria-hidden translate="no">
-          WILLIAM_WALLACE_DYACK
-        </p>
+        <div className="flex items-start" style={{ gridColumn: 2, gridRow: 2 }}>
+          <NameButton className="pointer-events-auto text-ink" />
+        </div>
 
         {/* ESC: col 2, vertically midway between the name and the portrait (≈351px at 1440 × 1117). */}
         <div className="absolute flex" style={{ left: "calc(var(--col1) + var(--gap))", top: "var(--about-esc-y)" }}>

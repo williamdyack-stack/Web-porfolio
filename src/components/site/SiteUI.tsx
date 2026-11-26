@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { replayLoader } from "@/components/site/Loader";
 import { slugFromPath } from "@/lib/heroFlight";
 
 export const EMAIL = "williamdyack@gmail.com";
@@ -22,6 +23,10 @@ type SiteUI = {
   endFlash: () => void;
   /** Where "close" goes when nothing else is open: "/" or "/gallery". */
   homePath: string;
+  /** Pressing WILLIAM_WALLACE_DYACK: replays the loader and resets to the landing underneath it. */
+  goHome: () => void;
+  /** Increments on every goHome (mobile closes its menu and returns to the top). */
+  homeId: number;
 };
 
 const Ctx = createContext<SiteUI | null>(null);
@@ -44,6 +49,7 @@ export function SiteUIProvider({ children }: { children: React.ReactNode }) {
   const [view, setViewState] = useState<View>(pathname === "/gallery" ? "gallery" : "list");
   const [langOpen, setLangOpen] = useState(false);
   const [flashId, setFlashId] = useState(0);
+  const [homeId, setHomeId] = useState(0);
   const flashing = useRef(false);
 
   // Follow the URL (direct links, back/forward).
@@ -94,9 +100,19 @@ export function SiteUIProvider({ children }: { children: React.ReactNode }) {
     flashing.current = false;
   }, []);
 
+  const goHome = useCallback(() => {
+    replayLoader(); // covers the screen instantly; the reset below happens underneath it
+    setAbout(false);
+    setLangOpen(false);
+    setViewState("list");
+    setHomeId((n) => n + 1);
+    if (pathname !== "/") router.push("/", { scroll: false });
+    window.scrollTo(0, 0);
+  }, [pathname, router]);
+
   const value = useMemo(
-    () => ({ about, openAbout, closeAbout, view, setView, langOpen, setLangOpen, flashId, copyEmail, endFlash, homePath }),
-    [about, openAbout, closeAbout, view, setView, langOpen, flashId, copyEmail, endFlash, homePath],
+    () => ({ about, openAbout, closeAbout, view, setView, langOpen, setLangOpen, flashId, copyEmail, endFlash, homePath, goHome, homeId }),
+    [about, openAbout, closeAbout, view, setView, langOpen, flashId, copyEmail, endFlash, homePath, goHome, homeId],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

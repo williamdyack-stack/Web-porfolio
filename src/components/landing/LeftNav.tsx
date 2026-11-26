@@ -23,13 +23,13 @@ export function LeftNav() {
       </div>
       <div className="flex items-start" style={{ gridColumn: 1, gridRow: 4 }}>
         {/* Copies the address; the label never changes — the giant EMAIL / COPIED blink confirms it. */}
-        <NavLink onClick={ui.copyEmail} aria-label={t("copyEmail")} data-overlay-trigger>
+        <NavLink onClick={ui.copyEmail} aria-label={`${t("email")}, ${t("copyEmail")}`} data-overlay-trigger>
           {t("email")}
         </NavLink>
       </div>
       <div className="flex flex-col items-start justify-between" style={{ gridColumn: 1, gridRow: 5 }}>
         {/* Shows the current language's own name (ENGLISH, FRANÇAIS, DEUTSCH, ESPAÑOL, 日本語). */}
-        <NavLink onClick={() => ui.setLangOpen(true)} aria-haspopup="dialog" aria-label={t("chooseLanguage")} data-overlay-trigger>
+        <NavLink onClick={() => ui.setLangOpen(true)} aria-haspopup="dialog" aria-label={`${t("languageName")}, ${t("chooseLanguage")}`} data-overlay-trigger>
           {t("languageName")}
         </NavLink>
         <NavLink

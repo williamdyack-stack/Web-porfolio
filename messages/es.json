@@ -20,7 +20,12 @@
     "copyEmail": "Copiar correo electrónico",
     "chooseLanguage": "Elegir idioma",
     "aboutTitle": "Sobre mí",
-    "galleryTitle": "Galería"
+    "galleryTitle": "Galería",
+    "notFound": "página\nno encontrada",
+    "notFoundTitle": "Página no encontrada",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "backHome": "volver a la página de inicio"
   },
   "content": [
     [

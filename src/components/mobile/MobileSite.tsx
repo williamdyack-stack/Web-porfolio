@@ -8,15 +8,13 @@ import { ProjectMedia } from "@/components/ProjectMedia";
 import { NameButton } from "@/components/site/NameButton";
 import { useSiteUI } from "@/components/site/SiteUI";
 import { getProject, groups, indexLine, indexName, numberLabel, portrait, projects } from "@/content/projects";
-import type { Group, Media } from "@/content/types";
+import type { Media } from "@/content/types";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { slugFromPath } from "@/lib/heroFlight";
 import { MobileProjectContent } from "./MobileProjectContent";
 
 const SNAP = "cubic-bezier(0.65, 0, 0.35, 1)";
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-/** Scroll distance over which the top bar fades in on the landing (brief: 60–100pt; tune in browser). */
-const BAR_FADE = 80;
 
 type Page = "landing" | "menu" | "about" | "gallery" | "project";
 type Rect = { left: number; top: number; width: number; height: number };
@@ -39,6 +37,7 @@ export function MobileSite() {
   const slug = slugFromPath(pathname);
   const project = slug ? getProject(slug) : undefined;
 
+  const t = useTranslations("ui");
   const [menuOpen, setMenuOpen] = useState(false);
   const [reopenMenu, setReopenMenu] = useState(false); // About → ESC returns to the Menu after its navigation
   const [lastPath, setLastPath] = useState(pathname);
@@ -85,48 +84,25 @@ export function MobileSite() {
   }
   const prevPage = useRef<Page>(page);
   const projectFrom = useRef<"landing" | "gallery">("landing");
-  const barShown = useRef(false);
 
   useLayoutEffect(() => {
     const prev = prevPage.current;
     prevPage.current = page;
     if (prev === page) return;
-    if (page === "landing") {
-      // Back part-way down the list: the bar and divider stay (no fade-out, no flicker); at the top they don't.
-      barShown.current = savedScroll.landing > 0;
-      window.scrollTo(0, savedScroll.landing);
-    }
+    // The landing wheel keeps its own scroll position (it stays mounted underneath the overlays).
+    if (page === "landing") window.scrollTo(0, savedScroll.landing);
     else if (page === "gallery" && prev === "project") window.scrollTo(0, savedScroll.gallery);
     else window.scrollTo(0, 0);
   }, [page, savedScroll]);
 
-  // --- Top bar: on the landing it fades in with scrolling and stays until back at the very top.
-  const [barOpacity, setBarOpacity] = useState(0);
-  useEffect(() => {
-    if (!onLanding) return;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (y <= 0) {
-        barShown.current = false;
-        setBarOpacity(0);
-      } else if (barShown.current) {
-        setBarOpacity(1);
-      } else {
-        const o = Math.min(1, y / BAR_FADE);
-        if (o >= 1) barShown.current = true;
-        setBarOpacity(o);
-      }
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [onLanding]);
-  const bar = onLanding ? barOpacity : 1;
+  // --- Top bar: always shown, the landing included — the wheel always has lines passing under the divider
+  // (William 2026-11-26; replaces the scroll-linked fade of brief §2 on the landing).
+  const bar = 1;
 
   // --- Refs for the opening / closing choreography.
-  const bannerRef = useRef<HTMLDivElement>(null);
+  const bannerRef = useRef<HTMLHeadingElement>(null);
   const escRef = useRef<HTMLDivElement>(null);
-  const indexRef = useRef<HTMLDivElement>(null);
+  const indexRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [zipIn, setZipIn] = useState(false);
   const [growing, setGrowing] = useState<{ media: Media[]; from: Rect; to: Rect; reverse?: boolean } | null>(null);
@@ -166,8 +142,13 @@ export function MobileSite() {
         ...rest.map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: SNAP, fill: "forwards" })),
       ].filter(Boolean) as Animation[];
       await Promise.all(anims.map((a) => a.finished.catch(() => {})));
-      setZipIn(true);
+    } else if (content) {
+      // Reduced motion: the project fades out, the landing fades back in (no zip).
+      await content
+        .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: SNAP, fill: "forwards" })
+        .finished.catch(() => {});
     }
+    setZipIn(true);
     router.push(back, { scroll: false });
   }, [router, slug]);
 
@@ -175,11 +156,29 @@ export function MobileSite() {
   useLayoutEffect(() => {
     if (!zipIn || page !== "landing") return;
     const div = dividerY();
-    const pop = (el: HTMLElement | null) => {
+    const reduced = reducedMotion();
+    const pop = (el: HTMLElement | null, fromLine = false) => {
       if (!el) return;
+      if (reduced) {
+        el.getAnimations().forEach((a) => a.cancel());
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: SNAP });
+        return;
+      }
       const r = el.getBoundingClientRect();
-      const fromY = div - (r.top + Math.min(r.height, 40) / 2);
       el.getAnimations().forEach((a) => a.cancel());
+      if (fromLine) {
+        // The full-height wheel unfolds out of the divider line (scaled from the line itself).
+        const origin = `50% ${div - r.top}px`;
+        el.animate(
+          [
+            { transform: "scaleY(0)", transformOrigin: origin, opacity: 0 },
+            { transform: "scaleY(1)", transformOrigin: origin, opacity: 1 },
+          ],
+          { duration: 250, easing: SNAP },
+        );
+        return;
+      }
+      const fromY = div - (r.top + Math.min(r.height, 40) / 2);
       el.animate(
         [
           { transform: `translateY(${fromY}px) scaleY(0)`, opacity: 0 },
@@ -191,7 +190,7 @@ export function MobileSite() {
     bannerRef.current?.getAnimations().forEach((a) => a.cancel());
     escRef.current?.getAnimations().forEach((a) => a.cancel());
     pop(bannerRef.current);
-    pop(indexRef.current);
+    pop(indexRef.current, true);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot flag consumed by this effect
     setZipIn(false);
   }, [zipIn, page]);
@@ -270,7 +269,7 @@ export function MobileSite() {
   const banner = page === "project" && project ? indexLine(project) : "WILLIAM_WALLACE_DYACK";
 
   return (
-    <div className="m-root relative mx-auto w-full" style={{ maxWidth: 393 }}>
+    <main className="m-root relative mx-auto w-full" style={{ maxWidth: 393 }}>
       {/* ---------- Landing (index); pinned in place while an overlay page covers it ---------- */}
       <div
         className="m-landing"
@@ -282,14 +281,14 @@ export function MobileSite() {
             : undefined
         }
       >
-        <div ref={indexRef} style={{ paddingTop: "var(--m-y-283)", paddingBottom: 64 }}>
-          <MobileIndex
-            onOpen={(s) => {
-              projectFrom.current = "landing";
-              router.push(`/projects/${s}`, { scroll: false });
-            }}
-          />
-        </div>
+        <MobileWheel
+          wheelRef={indexRef}
+          resetKey={ui.homeId}
+          onOpen={(s) => {
+            projectFrom.current = "landing";
+            router.push(`/projects/${s}`, { scroll: false });
+          }}
+        />
       </div>
 
       {/* ---------- Overlay pages (frosted over the landing) ---------- */}
@@ -342,7 +341,7 @@ export function MobileSite() {
         <button
           type="button"
           onClick={onToggle}
-          aria-label={crossed ? "Close menu" : "Open menu"}
+          aria-label={crossed ? t("closeMenu") : t("openMenu")}
           aria-expanded={page === "menu"}
           className="absolute flex cursor-pointer items-start justify-end"
           style={{
@@ -358,15 +357,16 @@ export function MobileSite() {
             +
           </span>
         </button>
-        <div ref={bannerRef} className="absolute inset-x-0 flex justify-center" style={{ top: "var(--m-y-156)" }}>
+        {/* The page's h1: the name, or the open project's index line. */}
+        <h1 ref={bannerRef} className="absolute inset-x-0 flex justify-center" style={{ top: "var(--m-y-156)" }}>
           {page === "project" ? (
-            <p className="text-serifs whitespace-nowrap text-active" translate="no">
+            <span className="text-serifs whitespace-nowrap text-active" translate="no">
               {banner}
-            </p>
+            </span>
           ) : (
             <NameButton className="pointer-events-auto text-ink" />
           )}
-        </div>
+        </h1>
         {(page === "project" || page === "about" || page === "gallery") && (
           <div ref={escRef} className="absolute inset-x-0 flex justify-center" style={{ top: "calc(var(--m-y-195) - 15px)" }}>
             <button
@@ -388,7 +388,7 @@ export function MobileSite() {
       </div>
 
       {growing && <GrowingTile flight={growing} onDone={onGrown} />}
-    </div>
+    </main>
   );
 
   function scrollTop() {
@@ -415,81 +415,223 @@ function dividerY() {
 
 /* ------------------------------------------------------------------ */
 
+/** Wheel row height (44pt tap rows). */
+const ROW = 44;
+/** The drum: a radius of RADIUS_ROWS rows (a small, tight wheel — ~4–5 lines visible each side of the slot),
+ *  seen through a perspective of PERSPECTIVE × radius. Rows fade to EDGE_OPACITY as they turn away. */
+const RADIUS_ROWS = 2.75;
+const PERSPECTIVE = 2.2;
+const EDGE_OPACITY = 0.2;
+
+/** ease-in-out cubic: the same curve as --ease-snap. */
+const easeSnap = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+
 /**
- * IPHONE / LANDING index: centred 44pt tap rows, 50pt between groups; headers unravel their list.
- * Names unravel like on desktop — with a mouse, hovering a number reveals its name; opening a group reveals all —
- * but centred: the line grows out of the number with the same slight spring and re-centres as it widens.
- * Touch: tapping a number opens its project directly.
+ * IPHONE / LANDING index as a scroll wheel (William 2026-11-26), like Apple's timer picker.
+ * The 11 projects snap (CSS scroll snap) into a focal slot centred between the divider and the bottom of the
+ * visible screen; the line in the slot is blue (active) and only it unravels its name — the others show their number.
+ * Group headers stay as black labels that scroll past the slot without snapping (50pt between groups).
+ * Rows sit on a 3D drum: each row's layout distance from the slot is an arc length on a cylinder, so it is drawn
+ * at R·sinθ, pushed back by R(1 − cosθ) and tilted by θ (scroll-linked). Reduced motion: flat, fade only.
+ * Tap an inactive line → it scrolls into the slot; tap the active line → its project opens.
+ * Keyboard / assistive-tech activation (no pointer) opens the project directly.
  */
-function MobileIndex({ onOpen }: { onOpen: (slug: string) => void }) {
+function MobileWheel({
+  onOpen,
+  wheelRef,
+  resetKey,
+}: {
+  onOpen: (slug: string) => void;
+  wheelRef: React.RefObject<HTMLDivElement | null>;
+  resetKey: number;
+}) {
   const t = useTranslations("ui");
-  const [open, setOpen] = useState<Group | null>(null);
-  const [hovered, setHovered] = useState<string | null>(null);
   const pathname = usePathname();
   const current = slugFromPath(pathname);
-  const [pressed, setPressed] = useState<string | null>(null);
-  const active = pressed ?? current;
-  const navRef = useRef<HTMLElement>(null);
+  const [active, setActive] = useState<string>(current ?? projects[0].slug);
+  const activeRef = useRef(active);
+  const tween = useRef(0);
+
+  /** The slot's centre, measured inside the wheel (the wheel's top is the top of the screen). */
+  const focal = useCallback(() => (dividerY() + (wheelRef.current?.clientHeight ?? 0)) / 2, [wheelRef]);
+  const rowOf = useCallback(
+    (slug: string) => wheelRef.current?.querySelector<HTMLElement>(`[data-wheel-item="${slug}"]`) ?? null,
+    [wheelRef],
+  );
+
+  // Place every row on the drum by its distance from the slot, and make the nearest project the active one.
+  const update = useCallback(() => {
+    const wheel = wheelRef.current;
+    if (!wheel) return;
+    const f = focal();
+    const r = ROW * RADIUS_ROWS;
+    const reduced = reducedMotion();
+    let best: string | null = null;
+    let bestD = Infinity;
+    wheel.querySelectorAll<HTMLElement>("[data-wheel-row]").forEach((el) => {
+      const d = centreOf(el) - wheel.scrollTop - f;
+      const theta = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, d / r)); // arc length → angle
+      const facing = Math.cos(theta); // 1 in the slot, 0 edge-on
+      el.style.opacity = String(EDGE_OPACITY + (1 - EDGE_OPACITY) * facing);
+      if (reduced) {
+        el.style.transform = "";
+      } else {
+        const dy = r * Math.sin(theta) - d; // drawn at R·sinθ instead of its flat position
+        const dz = r * (facing - 1); // turned away = further back
+        el.style.transform = `perspective(${Math.round(r * PERSPECTIVE)}px) translateY(${dy.toFixed(1)}px) translateZ(${dz.toFixed(1)}px) rotateX(${(-theta).toFixed(4)}rad)`;
+      }
+      el.style.visibility = Math.abs(d / r) >= Math.PI / 2 ? "hidden" : "";
+      const slug = el.dataset.wheelItem;
+      if (slug && Math.abs(d) < bestD) {
+        bestD = Math.abs(d);
+        best = slug;
+      }
+    });
+    if (best && best !== activeRef.current) {
+      activeRef.current = best;
+      setActive(best);
+    }
+  }, [focal, wheelRef]);
+
+  /** Bring a row into the slot: eased on --ease-snap (snap paused while it runs); instant with reduced motion. */
+  const scrollToRow = useCallback(
+    (el: HTMLElement, instant = false) => {
+      const wheel = wheelRef.current;
+      if (!wheel) return;
+      cancelAnimationFrame(tween.current);
+      const max = wheel.scrollHeight - wheel.clientHeight;
+      const to = Math.max(0, Math.min(centreOf(el) - focal(), max));
+      const from = wheel.scrollTop;
+      if (instant || reducedMotion() || Math.abs(to - from) < 1) {
+        wheel.style.scrollSnapType = "";
+        wheel.scrollTop = to;
+        update();
+        return;
+      }
+      const d = Math.min(900, 300 + Math.abs(to - from) * 0.15); // same distance rule as BACK TO TOP
+      const t0 = performance.now();
+      wheel.style.scrollSnapType = "none";
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / d);
+        wheel.scrollTop = from + (to - from) * easeSnap(k);
+        if (k < 1) tween.current = requestAnimationFrame(step);
+        else wheel.style.scrollSnapType = "";
+      };
+      tween.current = requestAnimationFrame(step);
+    },
+    [focal, update, wheelRef],
+  );
+
+  // Start on the open project (shared link) or (001); pressing the name resets to (001).
+  const startSlug = useRef(current ?? projects[0].slug);
+  const lastReset = useRef(resetKey);
+  useLayoutEffect(() => {
+    let slug = startSlug.current;
+    if (resetKey !== lastReset.current) {
+      lastReset.current = resetKey;
+      slug = projects[0].slug;
+    }
+    const el = rowOf(slug);
+    if (el) scrollToRow(el, true);
+  }, [resetKey, rowOf, scrollToRow]);
 
   // Each name's full width (--w), so it can grow from 0 to exactly that; re-measured once fonts load and on resize.
   useEffect(() => {
     const measure = () =>
-      navRef.current?.querySelectorAll<HTMLElement>(".m-name").forEach((el) => {
+      wheelRef.current?.querySelectorAll<HTMLElement>(".m-name").forEach((el) => {
         el.style.setProperty("--w", `${(el.firstElementChild as HTMLElement).offsetWidth}px`);
       });
     measure();
     document.fonts?.ready.then(measure);
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, []);
+  }, [wheelRef]);
+
+  // Scroll → re-measure each frame; resize (Safari's bars change the visible height) → keep the active line in the slot.
+  useEffect(() => {
+    const wheel = wheelRef.current;
+    if (!wheel) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+    const onResize = () => {
+      const el = rowOf(activeRef.current);
+      if (el) scrollToRow(el, true);
+    };
+    update();
+    wheel.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      cancelAnimationFrame(tween.current);
+      wheel.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [rowOf, scrollToRow, update, wheelRef]);
 
   return (
-    <nav ref={navRef} aria-label={t("projectsLabel")} className="flex flex-col" style={{ gap: 50 }}>
-      {groups.map(({ name, projects: list }) => (
-        <div key={name}>
-          <button
-            type="button"
-            aria-expanded={open === name}
-            onClick={() => setOpen((o) => (o === name ? null : name))}
-            className="text-serifs flex h-44 w-full cursor-pointer items-start justify-center pt-15 text-ink"
-          >
-            {t(name)}
-          </button>
-          <ul>
-            {list.map((p) => (
-              <li key={p.slug}>
-                <button
-                  type="button"
-                  translate="no"
-                  aria-label={indexLine(p)}
-                  onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(p.slug)}
-                  onPointerLeave={() => setHovered(null)}
-                  onFocus={() => setHovered(p.slug)}
-                  onBlur={() => setHovered(null)}
-                  onClick={() => {
-                    setPressed(p.slug);
-                    onOpen(p.slug);
-                  }}
-                  className={`text-serifs index-line flex h-44 w-full cursor-pointer items-start justify-center whitespace-nowrap pt-15 ${
-                    active === p.slug ? "text-active" : "text-muted"
-                  }`}
-                >
-                  {numberLabel(p)}
-                  <span
-                    className="m-name"
-                    aria-hidden
-                    data-revealed={open === name || hovered === p.slug || active === p.slug}
-                  >
-                    <span>{"\u00a0" + indexName(p)}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </nav>
+    <div ref={wheelRef} className="m-wheel">
+      <nav id="projects" aria-label={t("projectsLabel")} className="flex flex-col" style={{ gap: 50 }}>
+        {groups.map(({ name, projects: list }) => (
+          <div key={name}>
+            <button
+              type="button"
+              data-wheel-row
+              onClick={() => {
+                const el = rowOf(list[0].slug);
+                if (el) scrollToRow(el);
+              }}
+              className="m-wheel-row text-serifs flex h-44 w-full cursor-pointer items-start justify-center pt-15 text-ink"
+            >
+              {t(name)}
+            </button>
+            <ul>
+              {list.map((p) => {
+                const isActive = active === p.slug;
+                return (
+                  <li key={p.slug}>
+                    <button
+                      type="button"
+                      translate="no"
+                      data-wheel-row
+                      data-wheel-item={p.slug}
+                      aria-current={isActive || undefined}
+                      aria-label={indexLine(p)}
+                      onClick={(e) => {
+                        // detail 0 = keyboard / assistive tech: open straight away.
+                        if (isActive || e.detail === 0) {
+                          onOpen(p.slug);
+                          return;
+                        }
+                        scrollToRow(e.currentTarget);
+                      }}
+                      className={`m-wheel-row m-wheel-item text-serifs index-line flex w-full cursor-pointer items-start justify-center whitespace-nowrap pt-15 ${
+                        isActive ? "text-active" : "text-muted"
+                      }`}
+                      style={{ height: ROW }}
+                    >
+                      {numberLabel(p)}
+                      <span className="m-name" aria-hidden data-revealed={isActive}>
+                        <span>{"\u00a0" + indexName(p)}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </div>
   );
+}
+
+/** A row's centre in the wheel's scrolling content (layout position — ignores the drum transforms;
+ *  the wheel is the rows' offsetParent). */
+function centreOf(el: HTMLElement) {
+  return el.offsetTop + el.offsetHeight / 2;
 }
 
 /** IPHONE / MENU: ABOUT, EMAIL, LANGUAGE, GALLERY — centred, black, 44pt rows 14pt apart. */
@@ -502,10 +644,10 @@ function MobileMenu({ onAbout, onGallery }: { onAbout: () => void; onGallery: ()
       <button type="button" className={row} onClick={onAbout}>
         {t("about")}
       </button>
-      <button type="button" className={row} onClick={ui.copyEmail} aria-label={t("copyEmail")}>
+      <button type="button" className={row} onClick={ui.copyEmail} aria-label={`${t("email")}, ${t("copyEmail")}`}>
         {t("email")}
       </button>
-      <button type="button" className={row} onClick={() => ui.setLangOpen(true)} aria-haspopup="dialog">
+      <button type="button" className={row} onClick={() => ui.setLangOpen(true)} aria-haspopup="dialog" aria-label={`${t("languageMobile")}, ${t("chooseLanguage")}`}>
         {t("languageMobile")}
       </button>
       <button type="button" className={row} onClick={onGallery}>

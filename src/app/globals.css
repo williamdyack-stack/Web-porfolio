@@ -11,7 +11,7 @@
 
   /* Colours ("Colours" variables) */
   --color-ink: #000000;
-  --color-muted: #a7a7a7;
+  --color-muted: #767676; /* was #A7A7A7 (Figma); darkened for WCAG AA contrast, William 2026-11-26 */
   --color-active: #0000ee;
   --color-paper: #ffffff;
   --color-diffuse: rgb(255 255 255 / 0.6);
@@ -409,8 +409,36 @@ html:has([data-project-panel]) .landing-root {
 .m-reveal {
   animation: m-fade-in 400ms var(--ease-snap) 750ms both;
 }
-/* Mobile index name: grows out of the number (width 0 → its own width) so the centred line re-centres as it
-   widens; slight spring on the way out, quicker ease-out back (same feel as the desktop reveal). */
+/* Mobile index wheel (William 2026-11-26): an Apple-timer-style picker filling the visible screen.
+   Projects snap into a focal slot centred between the divider and the bottom of the screen (100dvh);
+   the padding lets (001) and (011) reach it. Group headers don't snap. */
+.m-wheel {
+  position: relative;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: var(--m-y-234); /* snapport = below the divider, so "center" = the focal slot */
+  scrollbar-width: none;
+  /* (001) sits under its 44pt header: header + half a row above the slot */
+  padding-top: calc((var(--m-y-234) + 100dvh) / 2 - 66px);
+  padding-bottom: calc((100dvh - var(--m-y-234)) / 2 - 22px);
+}
+.m-wheel::-webkit-scrollbar {
+  display: none;
+}
+.m-wheel-item {
+  scroll-snap-align: center;
+  transition: color 200ms var(--ease-snap);
+}
+/* Drum transform is set per frame from the scroll position (scroll-linked, no transition). */
+.m-wheel-row {
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+}
+/* Unravel (same as the earlier mobile index): the name grows out of the number (width 0 → its own width) so
+   the centred line re-centres as it widens; slight spring on the way out, quicker ease-out back.
+   On the wheel only the line in the focal slot is revealed. */
 .m-name {
   display: inline-block;
   vertical-align: top;
@@ -546,4 +574,10 @@ html.no-loader .site-loader:not(.site-loader-replay) {
   .motion-move {
     transform: none !important;
   }
+}
+
+/* 404: Japanese glyphs fill the whole em, so the Latin display leading (0.8) and −7% tracking would overlap them. */
+.not-found-text:lang(ja) {
+  line-height: 1;
+  letter-spacing: 0;
 }

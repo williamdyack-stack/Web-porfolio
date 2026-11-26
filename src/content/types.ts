@@ -95,5 +95,7 @@ export type Project = {
   sections: Section[];
   /** Gallery tile (square, cover; crop where Figma positions the image inside the tile). */
   thumb: Media;
+  /** object-position of the hero in the desktop hover preview (default centred). */
+  previewPosition?: string;
   figmaNode: string;
 };

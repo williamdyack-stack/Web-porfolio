@@ -20,7 +20,12 @@
     "copyEmail": "メールアドレスをコピー",
     "chooseLanguage": "言語を選択",
     "aboutTitle": "プロフィール",
-    "galleryTitle": "ギャラリー"
+    "galleryTitle": "ギャラリー",
+    "notFound": "ページが\n見つかりません",
+    "notFoundTitle": "ページが見つかりません",
+    "openMenu": "メニューを開く",
+    "closeMenu": "メニューを閉じる",
+    "backHome": "ホームページに戻る"
   },
   "content": [
     [

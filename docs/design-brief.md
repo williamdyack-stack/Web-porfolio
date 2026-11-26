@@ -39,7 +39,7 @@ Display names exactly as shown in the index (Serifs style). Slugs are lowercase-
 - Column 1 is fixed at 291.2px (absorbs the left margin) so the left-column text sits flush on the page edge; columns 2–5 share the rest equally.
 - Left column (fixed, never moves): clock (19:12:02) on row 2, ABOUT row 3, EMAIL row 4, ENGLISH top of row 5, GALLERY bottom of row 5.
 - Column 2: WILLIAM_WALLACE_DYACK on row 2; PROJECT_INDEX from row 3.
-- Colours: grey #A7A7A7 `muted` (inactive nav, clock, inactive project lines, ESC), black `Ink` (name, group headers, active text), blue #0000EE `active` (active project line).
+- Colours: grey #A7A7A7 `muted` (**in code #767676** — darkened by William 2026-11-26 so grey text passes WCAG AA contrast, 4.5:1) (inactive nav, clock, inactive project lines, ESC), black `Ink` (name, group headers, active text), blue #0000EE `active` (active project line).
 
 ## Responsive behaviour: desktop → tablet → mobile
 Confirmed by William 2026-11-25.
@@ -230,6 +230,21 @@ Confirmed by William 2026-11-25: **every project has its own link**, e.g. `/proj
 ## Reduced motion (site-wide)
 Confirmed by William 2026-11-25: when the visitor has "reduce motion" turned on (`prefers-reduced-motion: reduce`), **every** animation becomes a simple fade: project open/close, list ↔ gallery, project switching, mobile zip close, menu +/×, underline bulge (static underline), EMAIL blink (soft fade).
 
+- **As built (step 7, 2026-11-26):** audited every animation; all already fall back to fades except the mobile project → landing close, which now fades the project out and the landing in (250ms each) instead of cutting. The loader is skipped; the +/× swaps instantly (as specified above).
+
+## 404 page (step 7, as built 2026-11-26) — reference 404 NOT FOUND (274:377)
+- "page / not found" in the EMAIL-flash style (Unica Bold 400/321 at 1440, −7%), centred, 32px from the top; the email address (12/18 Unica, uppercase, black) centred 39px above the bottom (y 1060 in the frame). No mobile frame: the same layout scales with the width.
+- Translated (`notFound` in the messages). Longer translations step the size down until they fit the screen (and stay above the email line); Japanese uses line-height 1 and no negative tracking so the glyphs don't overlap.
+- Shown with a real 404 status for any unknown URL, including unknown project slugs (`/projects/<unknown>`, routed to the 404 by `src/proxy.ts`).
+- The email address is a `mailto:` link. **The big "page not found" is the link back to the landing** (William 2026-11-26 asked for a way home; no new element added). Its accessible name says where it goes ("page not found — back to the home page").
+
+## Page titles and share previews (step 7, as built 2026-11-26)
+- Titles: "William Wallace Dyack" on the landing; "About — William Wallace Dyack", "Gallery — …", "(001) REIGER_LAMP_2026 — …" (project index line), "Page not found — …"; translated where the label is.
+- Description everywhere: the About tagline ("Industrial Designer based in Toronto", translated).
+- Share image per project = its hero, generated as a 1200 × 630 JPEG in `public/images/og/<slug>.jpg` by `npm run make:og` (Figma crop and flips applied; REIGER's pair side by side). Re-run it when a hero changes.
+- Each page lists its other-language versions (hreflang) and its canonical URL.
+- **Still needed:** the site's domain (set `SITE_URL`, e.g. `https://…`, so share links are absolute), and the default share image for the landing / About / Gallery (in the manifest's "still needed" list).
+
 ## Language / translation (whole site)
 Decided by William 2026-11-25.
 - **Languages (5):** English (default), French, German, Spanish, Japanese. Locale codes `en`, `fr`, `de`, `es`, `ja`. (Arabic dropped.)
@@ -305,7 +320,7 @@ Older drafts "iPhone 14 & 15 Pro - 1 … 4" (224-559, 224-564, 224-579, 224-603)
 - Menu → tap **LANGUAGE** → language picker (not designed yet).
 - Menu → tap **GALLERY** → mobile gallery (IPHONE / GALLERY).
 - Gallery → tap a **thumbnail** → that project opens (see section 6).
-- Landing → tap a **project** → that project's content page (see 5). No hover thumbnails on mobile.
+- Landing → scroll the wheel; the project in the focal slot is active (blue) → tap it → that project's content page (see 5). Tapping any other line first scrolls it into the slot (see 1). No hover thumbnails on mobile.
 - Project page → tap **+** → the normal Menu.
 - Project page → tap **ESC** → back to Landing, with the closing animation (see 5).
 
@@ -314,13 +329,21 @@ Older drafts "iPhone 14 & 15 Pro - 1 … 4" (224-559, 224-564, 224-579, 224-603)
 - Build: keep the landing page rendered underneath; the overlay is a translucent white layer with backdrop blur (same frosted treatment as desktop DIFFUSE; start around ~60–80% white + blur ~8–12px and tune so the landing is a soft, unreadable shadow).
 - This means project pages, About, gallery and the menu must be overlays on the landing (not separate full-page loads that replace it).
 
-### 1. Landing, at the top of the page (IPHONE / LANDING)
-- The name (WILLIAM_WALLACE_DYACK, centred, y 156), the project index, **and the clock + `+` (always visible — William 2026-11-26)**. No divider until scrolling starts.
-- Project index: group headers (black) and project numbers (grey #A7A7A7), each a full-width 44pt tap row, centred; first line of text at y 298. 50pt extra space between groups.
-- **Tapping a group header** (e.g. DOMESTICS) unravels its full written list, like desktop: "(001) REIGER_LAMP_2026", etc. The whole block stays centred on the screen, so lines re-centre (shift left) as they get wider. Use centred text alignment; don't animate a fixed left edge.
-- The list is taller than the screen; the page scrolls.
+### 1. Landing — project index as a scroll wheel (redesigned by William 2026-11-26)
+**Supersedes the IPHONE / LANDING frame's collapsed, tap-to-unravel list.** The mobile index is a vertical scroll wheel like Apple's timer picker. Desktop/tablet (≥ 834px) is unchanged.
+- **Always on screen:** the clock, `+`, the name (WILLIAM_WALLACE_DYACK, centred, y 156), and the top bar glass + divider (y 234). The bar no longer fades in with scrolling on the landing (see §2).
+- **The wheel** fills the visible screen (`100dvh`) and scrolls on its own; the page itself doesn't scroll on the landing. It uses native CSS scroll snapping (`scroll-snap-type: y mandatory`) and scrolls continuously: a flick can travel across several lines, then settles on one.
+- **Focal slot:** a fixed line **centred between the divider and the bottom of the visible screen**: y = (234 + visible height) / 2, ≈ y 446–492 on an iPhone 15 Pro depending on Safari's bars (y 477 at a 720pt viewport). It is the snap point (`scroll-padding-top` = the divider line, rows `scroll-snap-align: center`). Top/bottom padding on the wheel lets (001) and (011) reach the slot.
+- **Only the line in the slot shows its name** (amended by William 2026-11-26). Every other line shows just its number, e.g. "(002)". When a project reaches the slot (turns blue), its name **unravels out of the number** with the same interaction as the earlier mobile index: the name grows from width 0 to its own width (300ms `--ease-spring`, opacity 300ms `--ease-out`), sliding out from −0.75em, and the centred line re-centres as it widens. When the line leaves the slot, the name ravels back in (200ms `--ease-out`). Reduced motion: the name fades only. Centred 44pt tap rows; Serifs style.
+- **Group headers** (DOMESTICS, SOLUTIONS, EXPLORATION) stay as black labels between their projects, with 50pt between groups. They **don't snap**: they scroll past the slot. Tapping a header scrolls its group's first project into the slot.
+- **Active state:** the project in the slot is the active one: **blue (`active`)**, the same as the desktop active line. It is active the moment it lands, with no tap needed. The other lines are grey (`muted`). The colour changes over 200ms on `--ease-snap`.
+- **3D drum (William 2026-11-26):** the lines sit on a large rotating cylinder, as on Apple's timer picker. A line's flat distance from the slot is treated as arc length on the drum (angle θ = distance / radius). It is drawn at radius × sin θ from the slot, pushed back by radius × (1 − cos θ) in perspective, and tilted by θ (`rotateX`). So lines bunch together, shrink and tilt away towards the top and bottom edges. Opacity follows how much a line faces the viewer (1 in the slot → 0.2 edge-on). Lines past 90° are hidden. Radius = **2.75 rows (121pt)**, a small, tight wheel (reduced by William 2026-11-26 so it feels like turning a wheel, not scrolling a page): about 3–4 lines visible on each side of the slot. Perspective = 2.2 × the radius. This follows the scroll (no curve, like the other scroll-linked effects). Lines that pass above the divider disappear behind the bar glass.
+- **Tapping:** an inactive line → it scrolls into the slot (eased on `--ease-snap`, 300–900ms by distance, the same rule as BACK TO TOP; snapping pauses during the move). The **active line → its project opens** (overlay, §5). Keyboard / assistive-tech activation opens the project straight away.
+- **Start position:** (001) in the slot; on a shared project link, that project. Pressing the name resets the wheel to (001). Returning from a project (ESC) leaves the wheel where it was, with that project still in the slot.
+- **Reduced motion:** tapping a line jumps it into the slot instantly (no eased scroll); the wheel is flat (no drum rotation, fade by distance only); the name fades in instead of unravelling.
 
-### 2. Landing, once scrolling starts (IPHONE / LANDING_SCROLLED) — fixed top bar
+### 2. Fixed top bar
+- **Landing (wheel, 2026-11-26):** the bar glass and divider are **always shown**. The scroll-linked fade-in and the "stays once scrolling has begun" rule below no longer apply to the landing, because the wheel always has lines passing under the divider. They still describe how content passes under the bar on overlay pages.
 - The top bar contains: CLOCK, MENU_TOGGLE (+), the name, and the DIVIDER (positions per the layout system above).
 - **Fade-in is scroll-linked:** when the visitor starts scrolling down from the top, the bar's opacity follows scroll distance rather than a fixed-time animation. A slow scroll fades it in slowly; a quick flick makes it appear almost instantly. (Fade-in distance to be tuned in the browser; start around 60–100pt of scroll to reach full opacity.)
 - **RULE — the bar stays once scrolling has begun:** after the bar has appeared, it stays fully visible at every scroll position, including when the visitor scrolls back up part-way. It only disappears when the visitor returns **all the way to the top** of the page (scroll position 0), where it fades out. It never fades out mid-page.
@@ -347,10 +370,8 @@ Older drafts "iPhone 14 & 15 Pro - 1 … 4" (224-559, 224-564, 224-579, 224-603)
 - **Total duration ≈ 0.5 s**, quick and snappy, with **ease-in-out** on every movement.
 1. The project's blue label (and ESC) above the grey divider and the hero image below it "zip" towards the divider line and disappear into it, as if the line were a slot. The rest of the project content fades out at the same time.
 2. The landing content then emerges *out of* the divider line: WILLIAM_WALLACE_DYACK pops up above it into its place, and the project index pops out below it into its place.
-3. The Landing returns to **the exact scroll position the visitor was at before tapping the project** (save the scroll position on tap; restore it on return).
-4. After the transition, the top bar follows the "bar stays once scrolling has begun" rule (section 2):
-   - If the visitor returns to a point part-way down the list, **the bar and divider stay visible** (no fade-out, no flicker), and content is hidden behind the frosted glass past the divider.
-   - Only if the saved position is the very top of the page does the divider fade away after the transition, leaving the at-rest Landing (no bar).
+3. The Landing returns to **the exact scroll position the visitor was at before tapping the project**. With the wheel (2026-11-26), that project is still in the focal slot: the wheel stays mounted under the overlay and keeps its own scroll position. The wheel unfolds out of the divider line (scaleY from the line).
+4. ~~After the transition, the top bar follows the "bar stays once scrolling has begun" rule.~~ Superseded by the wheel: the bar and divider are always shown on the landing.
 
 ### 6. Gallery (IPHONE / GALLERY)
 - Same top bar as About (name, ESC between name and divider, divider).
@@ -360,13 +381,13 @@ Older drafts "iPhone 14 & 15 Pro - 1 … 4" (224-559, 224-564, 224-579, 224-603)
 
 ### Mobile — as built (step 6, 2026-11-25); values not in the brief, to confirm on a phone
 - Below 834px a separate mobile tree renders (both are in the server HTML and CSS shows the right one; after load only the matching one stays mounted). Positions are the iPhone-frame coordinates measured from `max(59px, env(safe-area-inset-top))`.
-- Top bar on the landing fades in over the first **80px** of scroll and stays until scroll position 0; returning part-way down from a project keeps it visible.
+- ~~Top bar on the landing fades in over the first **80px** of scroll and stays until scroll position 0.~~ Superseded 2026-11-26: always shown on the landing (wheel).
 - Overlay pages (menu, About, gallery, project) frost the landing with **80% white + 10px blur**; the landing stays pinned at its scroll position underneath and is restored on return.
-- `+` ⇄ `×`: 300ms rotation (`--ease-snap`); reduced motion swaps instantly. **The clock and `+` are always visible on the mobile landing, including at the very top (William 2026-11-26 — overrides IPHONE / LANDING, which shows neither).** Only the bar glass and divider fade in with scrolling.
+- `+` ⇄ `×`: 300ms rotation (`--ease-snap`); reduced motion swaps instantly. **The clock and `+` are always visible on the mobile landing, including at the very top (William 2026-11-26 — overrides IPHONE / LANDING, which shows neither).** (The glass and divider are always shown too since the wheel, 2026-11-26.)
 - Project opening: hero immediately; everything else fades in over 400ms after **0.75 s**. Closing zip: 250ms into the divider + 250ms out of it (≈0.5 s total).
 - Gallery tile → hero: 450ms growth, then the content's 0.75 s reveal; ESC fades the content (250ms) and shrinks the hero back into its tile (450ms).
 - Mobile grids (REIGER steps, TEKNION affordances) keep their columns, scaled to the 353pt column; rows stack. Mobile BACK TO TOP uses the IPHONE frame style (Content Body, underlined, black).
-- Mobile index: tapping a number opens that project directly (no hover on touch); group headers unravel names in place (centred).
+- Mobile index: ~~tapping a number opens that project directly; group headers unravel names in place~~. Replaced 2026-11-26 by the scroll wheel (§1). Values chosen by Claude Code, to confirm on a phone: drum radius 2.75 rows (121pt), perspective 2.2 × radius, edge opacity 0.2, colour change 200ms; tap-to-slot 300–900ms on `--ease-snap`. Constants `RADIUS_ROWS`, `PERSPECTIVE`, `EDGE_OPACITY`. Built as `MobileWheel` in `src/components/mobile/MobileSite.tsx`, with `.m-wheel` CSS in `globals.css`.
 
 ### Mobile: still to confirm
 - Language picker on mobile: not designed yet.

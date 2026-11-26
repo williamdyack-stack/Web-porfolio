@@ -5,29 +5,29 @@ ROOT = sys.argv[1]
 
 UI_KEYS = ["about", "email", "gallery", "list", "languageName", "languageMobile", "DOMESTICS", "SOLUTIONS", "EXPLORATION",
            "backToTop", "aboutTagline", "aboutText", "portfolioDownload", "cvDownload", "skipToProjects", "projectsLabel",
-           "galleryLabel", "copyEmail", "chooseLanguage", "aboutTitle", "galleryTitle"]
+           "galleryLabel", "copyEmail", "chooseLanguage", "aboutTitle", "galleryTitle", "notFound", "notFoundTitle", "openMenu", "closeMenu", "backHome"]
 
 UI = {
  "en": ["ABOUT", "EMAIL", "GALLERY", "LIST", "ENGLISH", "LANGUAGE", "DOMESTICS", "SOLUTIONS", "EXPLORATION",
         "BACK TO TOP", "Industrial Designer based in Toronto", "I work through experimentation. Problem solving. Questioning.",
         "Portfolio Download", "CV Download", "Skip to projects", "Projects", "Gallery", "Copy email address", "Choose language",
-        "About", "Gallery"],
+        "About", "Gallery", "page\nnot found", "Page not found", "Open menu", "Close menu", "back to the home page"],
  "fr": ["À PROPOS", "E-MAIL", "GALERIE", "LISTE", "FRANÇAIS", "LANGUE", "DOMESTIQUES", "SOLUTIONS", "EXPLORATION",
         "RETOUR EN HAUT", "Designer industriel basé à Toronto", "Je travaille par l’expérimentation. Résoudre des problèmes. Questionner.",
         "Télécharger le portfolio", "Télécharger le CV", "Aller aux projets", "Projets", "Galerie", "Copier l’adresse e-mail", "Choisir la langue",
-        "À propos", "Galerie"],
+        "À propos", "Galerie", "page\nintrouvable", "Page introuvable", "Ouvrir le menu", "Fermer le menu", "retour à l’accueil"],
  "de": ["ÜBER MICH", "E-MAIL", "GALERIE", "LISTE", "DEUTSCH", "SPRACHE", "WOHNEN", "LÖSUNGEN", "EXPLORATION",
         "NACH OBEN", "Industriedesigner in Toronto", "Ich arbeite durch Experimentieren. Probleme lösen. Hinterfragen.",
         "Portfolio herunterladen", "Lebenslauf herunterladen", "Zu den Projekten", "Projekte", "Galerie", "E-Mail-Adresse kopieren", "Sprache wählen",
-        "Über mich", "Galerie"],
+        "Über mich", "Galerie", "Seite\nnicht gefunden", "Seite nicht gefunden", "Menü öffnen", "Menü schließen", "zurück zur Startseite"],
  "es": ["SOBRE MÍ", "CORREO", "GALERÍA", "LISTA", "ESPAÑOL", "IDIOMA", "DOMÉSTICOS", "SOLUCIONES", "EXPLORACIÓN",
         "VOLVER ARRIBA", "Diseñador industrial con sede en Toronto", "Trabajo a través de la experimentación. Resolver problemas. Cuestionar.",
         "Descargar portafolio", "Descargar CV", "Ir a los proyectos", "Proyectos", "Galería", "Copiar correo electrónico", "Elegir idioma",
-        "Sobre mí", "Galería"],
+        "Sobre mí", "Galería", "página\nno encontrada", "Página no encontrada", "Abrir menú", "Cerrar menú", "volver a la página de inicio"],
  "ja": ["プロフィール", "メール", "ギャラリー", "リスト", "日本語", "言語", "暮らし", "ソリューション", "探求",
         "トップへ戻る", "トロントを拠点とするインダストリアルデザイナー", "実験を通して制作する。問題を解決する。問い続ける。",
         "ポートフォリオをダウンロード", "履歴書をダウンロード", "プロジェクトへ移動", "プロジェクト", "ギャラリー", "メールアドレスをコピー", "言語を選択",
-        "プロフィール", "ギャラリー"],
+        "プロフィール", "ギャラリー", "ページが\n見つかりません", "ページが見つかりません", "メニューを開く", "メニューを閉じる", "ホームページに戻る"],
 }
 
 # English → [fr, de, es, ja]

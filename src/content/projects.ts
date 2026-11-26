@@ -173,6 +173,8 @@ export const projects: Project[] = [
     year: 2025,
     figmaNode: "110:27",
     thumb: img("huntington-table/hero-image", [137.7, 137.7], "Huntington table"), // alt: draft
+    // The table sits low in the photo: in the short laptop preview a centred crop cut it off (William 2026-11-26).
+    previewPosition: "50% 85%",
     sections: [
       section("intro", null, [
         fig(img("huntington-table/hero-image", [538, 278], "Huntington table", { crop: tr(1, 0, 0.78, 0.22) })), // alt: draft

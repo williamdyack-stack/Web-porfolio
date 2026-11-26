@@ -20,7 +20,12 @@
     "copyEmail": "Copy email address",
     "chooseLanguage": "Choose language",
     "aboutTitle": "About",
-    "galleryTitle": "Gallery"
+    "galleryTitle": "Gallery",
+    "notFound": "page\nnot found",
+    "notFoundTitle": "Page not found",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "backHome": "back to the home page"
   },
   "content": []
 }

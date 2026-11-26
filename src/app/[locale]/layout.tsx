@@ -2,15 +2,25 @@ import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { locale as rootLocale } from "next/root-params";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import Script from "next/script";
 import { InlineScript } from "@/components/site/InlineScript";
 import { Loader, LOADER_SCRIPT } from "@/components/site/Loader";
 import { routing } from "@/i18n/routing";
+import { metadataBase, SITE_NAME } from "@/lib/metadata";
 import "../globals.css";
 
-export const metadata: Metadata = {
-  title: "William Wallace Dyack",
-};
+// Site-wide defaults; each page adds its own title, alternates and share preview (src/lib/metadata.ts).
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("ui");
+  return {
+    metadataBase,
+    title: { default: SITE_NAME, template: `%s — ${SITE_NAME}` },
+    description: t("aboutTagline"),
+    applicationName: SITE_NAME,
+    authors: [{ name: SITE_NAME }],
+  };
+}
 
 // Browser UI matches the white page; the site is light-only.
 export const viewport: Viewport = {
@@ -37,8 +47,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://p.typekit.net" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://use.typekit.net/bne1rsi.css" />
-        {/* Before first paint (after the font CSS): skip the loader if it already played in this tab or with
-            reduced motion; otherwise hold it until Unica Bold is ready. */}
+        {/* Before first paint: skip the loader if it already played in this tab or with reduced motion. */}
         <InlineScript html={LOADER_SCRIPT} />
       </head>
       <body>

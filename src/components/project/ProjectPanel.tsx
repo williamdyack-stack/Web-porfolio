@@ -7,6 +7,7 @@ import { getProject, heroMedia, indexLine } from "@/content/projects";
 import type { Media } from "@/content/types";
 import { useSiteUI } from "@/components/site/SiteUI";
 import { slugFromPath, takeHeroFlight } from "@/lib/heroFlight";
+import { useRestoreFocus } from "@/lib/useRestoreFocus";
 import { ProjectContent } from "./ProjectContent";
 
 const SNAP = "cubic-bezier(0.65, 0, 0.35, 1)"; // --ease-snap
@@ -33,7 +34,7 @@ function coverPosition(m: Media) {
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 type Enter = { kind: "open" | "switch"; nonce: number } | null;
-type Flight = { media: Media[]; from: Rect; to: Rect } | null;
+type Flight = { media: Media[]; start?: string; from: Rect; to: Rect } | null;
 
 /**
  * Desktop project panel — DESKTOP / PRESSED / <PROJECT> (e.g. 110:2).
@@ -55,8 +56,9 @@ export function ProjectPanel() {
   const [shown, setShown] = useState<string | null>(target);
   const [enter, setEnter] = useState<Enter>(null);
   const [flight, setFlight] = useState<Flight>(null);
+  useRestoreFocus(shown !== null);
 
-  const contentRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
   const columnRef = useRef<HTMLDivElement>(null); // cols 4–5: clicks in here never close the project
   const fadeRefs = useRef<(HTMLElement | null)[]>([]); // ESC, label, glass bands
   const labelRef = useRef<HTMLDivElement>(null);
@@ -151,7 +153,7 @@ export function ProjectPanel() {
     if (from && hero && !reduced) {
       const project = getProject(shown);
       hero.style.visibility = "hidden";
-      setFlight({ media: project ? heroMedia(project) : [], from: rectOf(from), to: rectOf(hero.getBoundingClientRect()) });
+      setFlight({ media: project ? heroMedia(project) : [], start: project?.previewPosition, from: rectOf(from), to: rectOf(hero.getBoundingClientRect()) });
       return; // the FlyingHero calls finish via onLanded
     }
     Promise.all(fades.map((a) => a.finished)).then(finish, finish);
@@ -199,12 +201,12 @@ export function ProjectPanel() {
       {/* Scrolling content: cols 4–5 from the banner line. Clipped at its right edge (the "wall"). */}
       <div data-project-panel className="page-cols pointer-events-none relative z-10" style={{ paddingTop: "var(--banner-y)" }}>
         <div ref={columnRef} className="pointer-events-auto overflow-x-clip" style={{ gridColumn: "4 / span 2" }}>
-          <article ref={contentRef} aria-labelledby="project-title">
+          <section ref={contentRef} aria-labelledby="project-title">
             <h2 id="project-title" ref={headingRef} tabIndex={-1} className="sr-only" translate="no">
               {indexLine(project)}
             </h2>
             <ProjectContent project={project} onBackToTop={() => scrollToTop()} />
-          </article>
+          </section>
         </div>
       </div>
 
@@ -217,7 +219,7 @@ export function ProjectPanel() {
       </div>
 
       {/* Pinned rail (col 3): ESC on the banner line, SECTION_LABEL on the EMAIL line, both right-aligned. */}
-      <div className="page-grid pointer-events-none fixed inset-0 z-30">
+      <nav aria-labelledby="project-title" className="page-grid pointer-events-none fixed inset-0 z-30">
         <div className="flex items-start justify-end" style={{ gridColumn: 3, gridRow: 2 }}>
           <Link
             ref={(el) => void (fadeRefs.current[2] = el)}
@@ -239,7 +241,7 @@ export function ProjectPanel() {
             <SectionLabel key={project.slug} contentRef={contentRef} slug={project.slug} />
           </div>
         </div>
-      </div>
+      </nav>
 
       {flight && <FlyingHero flight={flight} onLanded={onLanded} />}
     </>
@@ -324,7 +326,7 @@ function FlyingHero({ flight, onLanded }: { flight: NonNullable<Flight>; onLande
     const move = el.animate([px(from), px(to)], { duration: OPEN_MS, easing: SNAP, fill: "forwards" });
     const imgs = [...el.querySelectorAll<HTMLImageElement>("img")];
     imgs.forEach((img, i) =>
-      img.animate([{ objectPosition: "50% 50%" }, { objectPosition: coverPosition(flight.media[i]) }], {
+      img.animate([{ objectPosition: flight.start ?? "50% 50%" }, { objectPosition: coverPosition(flight.media[i]) }], {
         duration: OPEN_MS,
         easing: SNAP,
         fill: "forwards",

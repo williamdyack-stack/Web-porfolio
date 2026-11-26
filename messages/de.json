@@ -20,7 +20,12 @@
     "copyEmail": "E-Mail-Adresse kopieren",
     "chooseLanguage": "Sprache wählen",
     "aboutTitle": "Über mich",
-    "galleryTitle": "Galerie"
+    "galleryTitle": "Galerie",
+    "notFound": "Seite\nnicht gefunden",
+    "notFoundTitle": "Seite nicht gefunden",
+    "openMenu": "Menü öffnen",
+    "closeMenu": "Menü schließen",
+    "backHome": "zurück zur Startseite"
   },
   "content": [
     [

@@ -274,6 +274,7 @@ function HoverPreview({ hovered }: { hovered: string | null }) {
                   fill
                   sizes={media.length > 1 ? "20vw" : "40vw"}
                   className="object-cover"
+                  style={{ objectPosition: p.previewPosition }}
                   loading="eager"
                   fetchPriority="low"
                 />

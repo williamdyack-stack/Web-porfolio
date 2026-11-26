@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { useRestoreFocus } from "@/lib/useRestoreFocus";
 import { useSiteUI } from "./SiteUI";
 
 const SNAP = "cubic-bezier(0.65, 0, 0.35, 1)";
@@ -36,6 +37,7 @@ export function LanguagePicker() {
   const [chosen, setChosen] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const leaving = useRef(false);
+  useRestoreFocus(langOpen);
 
   const leave = (code?: string) => {
     if (leaving.current || !listRef.current) return;

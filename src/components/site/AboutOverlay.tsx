@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ProjectMedia } from "@/components/ProjectMedia";
 import { portrait } from "@/content/projects";
 import { NameButton } from "./NameButton";
+import { useRestoreFocus } from "@/lib/useRestoreFocus";
 import { useSiteUI } from "./SiteUI";
 
 const SNAP = "cubic-bezier(0.65, 0, 0.35, 1)";
@@ -27,6 +28,7 @@ export function AboutOverlay() {
   const wasOpen = useRef(about);
 
   if (about && !mounted) setMounted(true);
+  useRestoreFocus(mounted);
 
   // Fade in (skip on first paint when opened by a direct /about link).
   useLayoutEffect(() => {

@@ -13,7 +13,7 @@ Also follow @AGENTS.md (Next.js version rules: read the bundled docs in `node_mo
 Where Figma text and the brief disagree (typos, stray "+", old labels), **the brief wins**.
 
 ## Build order
-1. Scaffold: Next.js App Router, TypeScript, Tailwind. Tokens from the audit (colours `ink/muted/active/paper/diffuse`, spacing, `--ease-snap: cubic-bezier(0.65,0,0.35,1)`). Adobe Fonts kit `ygh0onp` per "Font loading" in the brief.
+1. Scaffold: Next.js App Router, TypeScript, Tailwind. Tokens from the audit (colours `ink/muted/active/paper/diffuse`, spacing, `--ease-snap: cubic-bezier(0.65,0,0.35,1)`). Adobe Fonts kit `bne1rsi` per "Font loading" in the brief.
 2. Data: one typed file (`src/content/projects.ts`) with the 11 projects (number, group, index line, slug, sections, figures, captions) taken from the `*_CONTENT_STRUCTURED` frames + the index table in the brief. Components render from this data, never hard-code project content.
 3. Desktop landing: 5×5 grid, left column, clock, project index (one group open at a time, bulging underline, hover lift on index lines, hover preview).
 4. Project panel: `/projects/[slug]` routes, opening sequence, pinned ESC + section label, glass bands, back to top, project switching, closing.

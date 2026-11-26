@@ -1,0 +1,191 @@
+{
+  "ui": {
+    "about": "SOBRE MÍ",
+    "email": "CORREO",
+    "gallery": "GALERÍA",
+    "list": "LISTA",
+    "languageName": "ESPAÑOL",
+    "languageMobile": "IDIOMA",
+    "DOMESTICS": "DOMÉSTICOS",
+    "SOLUTIONS": "SOLUCIONES",
+    "EXPLORATION": "EXPLORACIÓN",
+    "backToTop": "VOLVER ARRIBA",
+    "aboutTagline": "Diseñador industrial con sede en Toronto",
+    "aboutText": "Trabajo a través de la experimentación. Resolver problemas. Cuestionar.",
+    "portfolioDownload": "Descargar portafolio",
+    "cvDownload": "Descargar CV",
+    "skipToProjects": "Ir a los proyectos",
+    "projectsLabel": "Proyectos",
+    "galleryLabel": "Galería",
+    "copyEmail": "Copiar correo electrónico",
+    "chooseLanguage": "Elegir idioma",
+    "aboutTitle": "Sobre mí",
+    "galleryTitle": "Galería"
+  },
+  "content": [
+    [
+      "ORIGINS",
+      "ORÍGENES"
+    ],
+    [
+      "PROCESS",
+      "PROCESO"
+    ],
+    [
+      "MECHANISM",
+      "MECANISMO"
+    ],
+    [
+      "FINAL",
+      "RESULTADO"
+    ],
+    [
+      "DEFINING SCOPE",
+      "DEFINIR EL ALCANCE"
+    ],
+    [
+      "DEFINING TYPOLOGY",
+      "DEFINIR LA TIPOLOGÍA"
+    ],
+    [
+      "APPROACH",
+      "ENFOQUE"
+    ],
+    [
+      "FRAME",
+      "ESTRUCTURA"
+    ],
+    [
+      "TOOLS",
+      "HERRAMIENTAS"
+    ],
+    [
+      "FABRICATION",
+      "FABRICACIÓN"
+    ],
+    [
+      "AFFORDANCES",
+      "AFFORDANCES"
+    ],
+    [
+      "REFERENCE",
+      "REFERENCIA"
+    ],
+    [
+      "TESTING",
+      "PRUEBAS"
+    ],
+    [
+      "MOCKUPS/IDEATION",
+      "MAQUETAS/IDEACIÓN"
+    ],
+    [
+      "Presented @ ICFF New York 2026",
+      "Presentada @ ICFF New York 2026"
+    ],
+    [
+      "Watching herons scavenge from fish markets inspired a lamp to mimic their profile and action.",
+      "Ver a las garzas rebuscar en los mercados de pescado inspiró una lámpara que imita su perfil y su movimiento."
+    ],
+    [
+      "The guiding problem was the development of a hinge that hides the point of articulation without compromising the visual integrity of the object",
+      "El problema central fue desarrollar una bisagra que oculte el punto de articulación sin comprometer la integridad visual del objeto"
+    ],
+    [
+      "The object is my reaction to a fabled mid-century paradise. The final product evokes this sedative nostalgia through ubiquitous MCM design language, hardwood glow, and form to ground it as unmistakably surf.",
+      "El objeto es mi reacción a un legendario paraíso de mediados de siglo. El resultado evoca esa nostalgia sedante a través del omnipresente lenguaje de diseño MCM, el brillo de la madera maciza y una forma que lo ancla inconfundiblemente en el surf."
+    ],
+    [
+      "Finding a moulded plywood seat on the side of the road, I was inspired to take it and reimagine where the lifecycle of an object ends. I took the opportunity to explore the forms and manufacturing processes of iconic 20th century furniture design.",
+      "Al encontrar un asiento de contrachapado moldeado al borde de la carretera, me inspiré para llevármelo y replantear dónde termina el ciclo de vida de un objeto. Aproveché para explorar las formas y los procesos de fabricación del mobiliario icónico del siglo XX."
+    ],
+    [
+      "The object explores the necessity of control within the design process. How much of an object should be predetermined, and how can we let materials and processes dictate its form?\n\nDisassembling a retired painter’s ladder allowed me to question this, by fusing the object’s uncontrollable patina with the intentionality of a designer.",
+      "El objeto explora la necesidad del control dentro del proceso de diseño. ¿Cuánto de un objeto debería estar predeterminado, y cómo podemos dejar que los materiales y los procesos dicten su forma?\n\nDesmontar una vieja escalera de pintor me permitió cuestionarlo, fusionando la pátina incontrolable del objeto con la intención de un diseñador."
+    ],
+    [
+      "Independent design project during 2026 internship with Teknion",
+      "Proyecto de diseño independiente durante unas prácticas en Teknion en 2026"
+    ],
+    [
+      "Brief:\n“Develop a jig for us to better measure comfort during prototyping for new seating products”",
+      "Encargo:\n«Desarrollar una plantilla que nos permita medir mejor el confort durante el prototipado de nuevos asientos»"
+    ],
+    [
+      "To start off, I determined the most necessary physical attributes designers would need to manipulate when prototyping a seating product.",
+      "Para empezar, determiné los atributos físicos más necesarios que los diseñadores tendrían que ajustar al prototipar un asiento."
+    ],
+    [
+      "This list very quickly ballooned past my project’s 4 month scope, so I pushed pause and narrowed my scope through selected constraints.",
+      "Esta lista superó muy rápido el alcance de cuatro meses de mi proyecto, así que hice una pausa y acoté el alcance mediante restricciones seleccionadas."
+    ],
+    [
+      "My first constraint narrowed the scope of the seating-jig to a single typology: conference seating\n\nIts variety in styles and prevalence in modern office environments provided a valuable case study for this project.",
+      "Mi primera restricción limitó la plantilla a una sola tipología: la silla de conferencias\n\nSu variedad de estilos y su presencia en las oficinas actuales la convirtieron en un caso de estudio valioso para este proyecto."
+    ],
+    [
+      "By breaking down conference seating to its most fundamental movements, I set a list of universal movements the seating-jig must afford. These affordances would be baked into the frame.\n\nI could then design additive tools to go atop the frame and help with finer adjustment.",
+      "Al descomponer la silla de conferencias en sus movimientos más fundamentales, establecí una lista de movimientos universales que la plantilla debía permitir. Estas affordances quedarían integradas en la estructura.\n\nDespués pude diseñar herramientas adicionales que se colocan sobre la estructura y ayudan a un ajuste más fino."
+    ],
+    [
+      "Breaking the greater issue into manageable categories allowed me to better specify and solve for factors that influence comfort across conference seating.",
+      "Dividir el problema general en categorías manejables me permitió especificar y resolver mejor los factores que influyen en el confort de las sillas de conferencias."
+    ],
+    [
+      "This decomposition allowed me to create a product that properly addresses necessary affordances while, providing users freedom to manipulate it for their specific needs.",
+      "Esta descomposición me permitió crear un producto que atiende las affordances necesarias y, al mismo tiempo, da a los usuarios libertad para adaptarlo a sus necesidades."
+    ],
+    [
+      "Design of an adaptable cycling cleat to be worn over everyday footwear.\n\nBrief:\n“Design a product which solves an everyday issue using a recycled material”",
+      "Diseño de una cala de ciclismo adaptable para usar sobre el calzado cotidiano.\n\nEncargo:\n«Diseñar un producto que resuelva un problema cotidiano con un material reciclado»"
+    ],
+    [
+      "As a cyclist, I choose to ride with clipless pedals for the increased connection, power, and confidence they provide.\n\nProblem: Clipless pedals require specialized footwear.\n\nIn order to combat this, I sought to develop a product that allows commuters to access clipless pedals without the need for specialized footwear.",
+      "Como ciclista, uso pedales automáticos por la conexión, la potencia y la confianza que ofrecen.\n\nProblema: los pedales automáticos requieren calzado específico.\n\nPara resolverlo, busqué desarrollar un producto que permita a quienes se desplazan en bici usar pedales automáticos sin necesidad de calzado específico."
+    ],
+    [
+      "From my time growing up in the Rocky Mountains, my first instinct pointed to a “microspike” or “crampon” style construction. Compact, lightweight, and able to be formed over any footwear.\n\nIf these tools can be trusted for mountaineering, how can we adapt them to cycling?",
+      "Por haber crecido en las Montañas Rocosas, mi primer instinto apuntó a una construcción tipo «microspike» o «crampón». Compacta, ligera y capaz de adaptarse a cualquier calzado.\n\nSi se puede confiar en estas herramientas para el alpinismo, ¿cómo podemos adaptarlas al ciclismo?"
+    ],
+    [
+      "Turns out: firehoses have an expiration date.\nThe rubberized weave afforded a strong and durable material and allowed me to divert waste from landfills.",
+      "Resulta que las mangueras contra incendios tienen fecha de caducidad.\nSu tejido engomado ofreció un material resistente y duradero, y me permitió desviar residuos de los vertederos."
+    ],
+    [
+      "Disassembling a worn out cycling cleat better informed necessary affordances",
+      "Desmontar una cala de ciclismo desgastada me ayudó a entender las affordances necesarias"
+    ],
+    [
+      "Using these learnings, I developed a skin using 3D modelling and a last, translating the form into kraft paper to mimic folding pattern for the final material",
+      "Con estos aprendizajes desarrollé una envoltura mediante modelado 3D y una horma, trasladando la forma a papel kraft para imitar el patrón de plegado del material final"
+    ],
+    [
+      "Final prototype on-foot",
+      "Prototipo final puesto"
+    ],
+    [
+      "Proposed redesign to OCAD University’s student portal as part of: Intro to UX/UI",
+      "Propuesta de rediseño del portal estudiantil de OCAD University dentro del curso: Intro to UX/UI"
+    ],
+    [
+      "The official OCADU opening page feels cluttered by an overabundance of options and a seeming lack of hierarchy.",
+      "La página de inicio oficial de OCADU se siente saturada por un exceso de opciones y una aparente falta de jerarquía."
+    ],
+    [
+      "Wireframes block out the noise, allowing for better identification of specific flaws in the app’s structure.",
+      "Los wireframes eliminan el ruido y permiten identificar mejor los fallos concretos de la estructura de la app."
+    ],
+    [
+      "I then looked to the pinnacle of communicative infrastructure: Metro Signage. Drawing on their success allowed me to create a highly intuitive user experience.",
+      "Después me fijé en la cumbre de la infraestructura comunicativa: la señalética del metro. Inspirarme en su éxito me permitió crear una experiencia de usuario muy intuitiva."
+    ],
+    [
+      "Collapsible tape dispenser with @subjectobject_to",
+      "Dispensador de cinta plegable con @subjectobject_to"
+    ],
+    [
+      "Miscellaneous Castings. Aluminium and bronze",
+      "Fundiciones diversas. Aluminio y bronce"
+    ]
+  ]
+}

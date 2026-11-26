@@ -1,0 +1,191 @@
+{
+  "ui": {
+    "about": "プロフィール",
+    "email": "メール",
+    "gallery": "ギャラリー",
+    "list": "リスト",
+    "languageName": "日本語",
+    "languageMobile": "言語",
+    "DOMESTICS": "暮らし",
+    "SOLUTIONS": "ソリューション",
+    "EXPLORATION": "探求",
+    "backToTop": "トップへ戻る",
+    "aboutTagline": "トロントを拠点とするインダストリアルデザイナー",
+    "aboutText": "実験を通して制作する。問題を解決する。問い続ける。",
+    "portfolioDownload": "ポートフォリオをダウンロード",
+    "cvDownload": "履歴書をダウンロード",
+    "skipToProjects": "プロジェクトへ移動",
+    "projectsLabel": "プロジェクト",
+    "galleryLabel": "ギャラリー",
+    "copyEmail": "メールアドレスをコピー",
+    "chooseLanguage": "言語を選択",
+    "aboutTitle": "プロフィール",
+    "galleryTitle": "ギャラリー"
+  },
+  "content": [
+    [
+      "ORIGINS",
+      "原点"
+    ],
+    [
+      "PROCESS",
+      "プロセス"
+    ],
+    [
+      "MECHANISM",
+      "機構"
+    ],
+    [
+      "FINAL",
+      "完成"
+    ],
+    [
+      "DEFINING SCOPE",
+      "範囲の定義"
+    ],
+    [
+      "DEFINING TYPOLOGY",
+      "類型の定義"
+    ],
+    [
+      "APPROACH",
+      "アプローチ"
+    ],
+    [
+      "FRAME",
+      "フレーム"
+    ],
+    [
+      "TOOLS",
+      "ツール"
+    ],
+    [
+      "FABRICATION",
+      "製作"
+    ],
+    [
+      "AFFORDANCES",
+      "アフォーダンス"
+    ],
+    [
+      "REFERENCE",
+      "参照"
+    ],
+    [
+      "TESTING",
+      "テスト"
+    ],
+    [
+      "MOCKUPS/IDEATION",
+      "モックアップ／アイデア"
+    ],
+    [
+      "Presented @ ICFF New York 2026",
+      "ICFF New York 2026にて発表"
+    ],
+    [
+      "Watching herons scavenge from fish markets inspired a lamp to mimic their profile and action.",
+      "魚市場で餌をあさるサギの姿から、その輪郭と動きを模したランプが生まれた。"
+    ],
+    [
+      "The guiding problem was the development of a hinge that hides the point of articulation without compromising the visual integrity of the object",
+      "課題の核心は、オブジェクトの視覚的な完成度を損なうことなく、可動部を隠すヒンジを開発することだった"
+    ],
+    [
+      "The object is my reaction to a fabled mid-century paradise. The final product evokes this sedative nostalgia through ubiquitous MCM design language, hardwood glow, and form to ground it as unmistakably surf.",
+      "このオブジェクトは、伝説となったミッドセンチュリーの楽園への私なりの応答である。完成品は、普遍的なMCMのデザイン言語、無垢材の艶、そしてまぎれもなくサーフを感じさせるフォルムによって、その穏やかなノスタルジーを呼び起こす。"
+    ],
+    [
+      "Finding a moulded plywood seat on the side of the road, I was inspired to take it and reimagine where the lifecycle of an object ends. I took the opportunity to explore the forms and manufacturing processes of iconic 20th century furniture design.",
+      "道端で見つけた成形合板の座面をきっかけに、それを持ち帰り、モノのライフサイクルがどこで終わるのかを考え直した。この機会に、20世紀を代表する家具デザインのフォルムと製造工程を探求した。"
+    ],
+    [
+      "The object explores the necessity of control within the design process. How much of an object should be predetermined, and how can we let materials and processes dictate its form?\n\nDisassembling a retired painter’s ladder allowed me to question this, by fusing the object’s uncontrollable patina with the intentionality of a designer.",
+      "このオブジェクトは、デザインプロセスにおけるコントロールの必要性を問う。モノはどこまであらかじめ決められるべきか。そして素材と工程にどこまで形を委ねられるのか。\n\n使い古された塗装用の脚立を解体することで、制御できない経年の風合いとデザイナーの意図を融合させ、この問いに向き合った。"
+    ],
+    [
+      "Independent design project during 2026 internship with Teknion",
+      "2026年Teknionでのインターンシップ中に取り組んだ個人デザインプロジェクト"
+    ],
+    [
+      "Brief:\n“Develop a jig for us to better measure comfort during prototyping for new seating products”",
+      "課題：\n「新しいシーティング製品のプロトタイピングで、座り心地をより正確に測るための治具を開発すること」"
+    ],
+    [
+      "To start off, I determined the most necessary physical attributes designers would need to manipulate when prototyping a seating product.",
+      "まず、シーティング製品のプロトタイピングでデザイナーが調整する必要のある、最も重要な物理的要素を洗い出した。"
+    ],
+    [
+      "This list very quickly ballooned past my project’s 4 month scope, so I pushed pause and narrowed my scope through selected constraints.",
+      "このリストはすぐに4か月というプロジェクトの範囲を超えてしまったため、一度立ち止まり、条件を絞り込んで範囲を狭めた。"
+    ],
+    [
+      "My first constraint narrowed the scope of the seating-jig to a single typology: conference seating\n\nIts variety in styles and prevalence in modern office environments provided a valuable case study for this project.",
+      "最初の条件として、治具の対象を一つの類型、すなわち会議用チェアに絞った。\n\nその多様なスタイルと現代のオフィスでの普及度は、このプロジェクトにとって貴重なケーススタディとなった。"
+    ],
+    [
+      "By breaking down conference seating to its most fundamental movements, I set a list of universal movements the seating-jig must afford. These affordances would be baked into the frame.\n\nI could then design additive tools to go atop the frame and help with finer adjustment.",
+      "会議用チェアを最も基本的な動きに分解し、治具が備えるべき普遍的な動きのリストを定めた。これらのアフォーダンスはフレームに組み込む。\n\nそのうえで、フレームの上に取り付けて微調整を助ける追加ツールをデザインした。"
+    ],
+    [
+      "Breaking the greater issue into manageable categories allowed me to better specify and solve for factors that influence comfort across conference seating.",
+      "大きな課題を扱いやすいカテゴリーに分けたことで、会議用チェアの座り心地に影響する要因をより明確にし、解決することができた。"
+    ],
+    [
+      "This decomposition allowed me to create a product that properly addresses necessary affordances while, providing users freedom to manipulate it for their specific needs.",
+      "この分解により、必要なアフォーダンスを満たしながら、ユーザーが自分の目的に合わせて自由に調整できる製品をつくることができた。"
+    ],
+    [
+      "Design of an adaptable cycling cleat to be worn over everyday footwear.\n\nBrief:\n“Design a product which solves an everyday issue using a recycled material”",
+      "普段の靴の上から装着できる、調整可能なサイクリング用クリートのデザイン。\n\n課題：\n「リサイクル素材を使って日常の問題を解決する製品をデザインすること」"
+    ],
+    [
+      "As a cyclist, I choose to ride with clipless pedals for the increased connection, power, and confidence they provide.\n\nProblem: Clipless pedals require specialized footwear.\n\nIn order to combat this, I sought to develop a product that allows commuters to access clipless pedals without the need for specialized footwear.",
+      "サイクリストとして、私はつながり、パワー、安心感を得られるビンディングペダルを使っている。\n\n問題：ビンディングペダルには専用のシューズが必要。\n\nこれを解決するため、専用シューズなしで通勤者がビンディングペダルを使える製品の開発を目指した。"
+    ],
+    [
+      "From my time growing up in the Rocky Mountains, my first instinct pointed to a “microspike” or “crampon” style construction. Compact, lightweight, and able to be formed over any footwear.\n\nIf these tools can be trusted for mountaineering, how can we adapt them to cycling?",
+      "ロッキー山脈で育った経験から、最初に思い浮かんだのは「マイクロスパイク」や「アイゼン」のような構造だった。コンパクトで軽く、どんな靴にもフィットする。\n\n登山で頼りにされる道具なら、サイクリングにどう応用できるだろうか。"
+    ],
+    [
+      "Turns out: firehoses have an expiration date.\nThe rubberized weave afforded a strong and durable material and allowed me to divert waste from landfills.",
+      "実は、消防ホースには使用期限がある。\nゴム引きの織物は強く耐久性のある素材となり、埋め立てられるはずの廃棄物を活かすことができた。"
+    ],
+    [
+      "Disassembling a worn out cycling cleat better informed necessary affordances",
+      "使い古したサイクリング用クリートを分解し、必要なアフォーダンスを把握した"
+    ],
+    [
+      "Using these learnings, I developed a skin using 3D modelling and a last, translating the form into kraft paper to mimic folding pattern for the final material",
+      "この学びをもとに、3Dモデリングと靴型を使ってスキンを開発し、そのフォルムをクラフト紙に落とし込んで最終素材の折りパターンを再現した"
+    ],
+    [
+      "Final prototype on-foot",
+      "最終プロトタイプの着用"
+    ],
+    [
+      "Proposed redesign to OCAD University’s student portal as part of: Intro to UX/UI",
+      "授業「Intro to UX/UI」の一環として提案した、OCAD大学の学生ポータルのリデザイン"
+    ],
+    [
+      "The official OCADU opening page feels cluttered by an overabundance of options and a seeming lack of hierarchy.",
+      "OCADUの公式トップページは、選択肢が多すぎるうえに階層が見えにくく、雑然とした印象を与える。"
+    ],
+    [
+      "Wireframes block out the noise, allowing for better identification of specific flaws in the app’s structure.",
+      "ワイヤーフレームはノイズを取り除き、アプリ構造の具体的な欠点を見つけやすくする。"
+    ],
+    [
+      "I then looked to the pinnacle of communicative infrastructure: Metro Signage. Drawing on their success allowed me to create a highly intuitive user experience.",
+      "次に、情報を伝えるインフラの頂点である地下鉄のサインに目を向けた。その成功に学ぶことで、極めて直感的なユーザー体験をつくることができた。"
+    ],
+    [
+      "Collapsible tape dispenser with @subjectobject_to",
+      "@subjectobject_to と制作した折りたたみ式テープディスペンサー"
+    ],
+    [
+      "Miscellaneous Castings. Aluminium and bronze",
+      "さまざまな鋳造品。アルミニウムとブロンズ"
+    ]
+  ]
+}

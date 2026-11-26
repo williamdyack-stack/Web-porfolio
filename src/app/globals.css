@@ -21,7 +21,7 @@
   /* 1 spacing unit = 1px, so utilities read like Figma (p-32, gap-20, mb-120). */
   --spacing: 1px;
 
-  /* Fonts — Adobe Fonts kit ygh0onp. Family names to be verified against the kit CSS. */
+  /* Fonts — Adobe Fonts kit bne1rsi ("neue-haas-unica", "times-new-roman", as named in the kit CSS). */
   --font-serif: "times-new-roman", "Times New Roman", Tinos, "Liberation Serif", Times, serif;
   --font-sans: "neue-haas-unica", "Neue Haas Unica W1G", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
@@ -58,8 +58,16 @@
   /* Rows share the window height; stop shrinking below ~800px tall (index must fit). */
   --page-h: max(800px, 100dvh);
   --row: calc((var(--page-h) - 2 * var(--pad) - 4 * var(--gap)) / 5);
-  /* Banner line (WILLIAM_WALLACE_DYACK / clock / hero top) = top of grid row 2. */
+  /* Banner line (WILLIAM_WALLACE_DYACK / clock / hero top) = top of grid row 2; ABOUT line = top of row 3. */
   --banner-y: calc(var(--pad) + var(--row) + var(--gap));
+  --about-y: calc(var(--pad) + 2 * (var(--row) + var(--gap)));
+  /* About ESC: midway between the name and the portrait (351.4px at 1440 × 1117, as in Figma). */
+  --about-esc-y: calc((var(--banner-y) + var(--about-y)) / 2 - 2.5px);
+  /* One of columns 2–5. */
+  --colw: calc((100vw - var(--col1) - var(--pad) - 4 * var(--gap)) / 4);
+  /* Gallery: 33px below the banner line → top of ENGLISH (row 5); 4 square rows, never wider than cols 2–3. */
+  --gal-h: calc(3 * (var(--row) + var(--gap)) - 33px);
+  --cell: min(calc((var(--gal-h) - 3 * var(--gap)) / 4), calc((2 * var(--colw) - var(--gap)) / 3));
 }
 
 /* Figma text styles */
@@ -181,6 +189,12 @@
   }
 }
 
+/* Japanese pages: the Adobe JS kit ppg2ylf registers the Japanese face as "meiryo"; put it first in both stacks. */
+html:lang(ja) {
+  --font-sans: "meiryo", "neue-haas-unica", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-serif: "meiryo", "times-new-roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+
 /* Desktop: no page rubber-banding (the landing is a fixed composition). Touch keeps native behaviour. */
 @media (hover: hover) and (pointer: fine) {
   html {
@@ -274,6 +288,67 @@ html:has([data-project-panel]) .landing-root {
 }
 .section-label[data-visible="false"] {
   opacity: 0;
+}
+
+/* Gallery tile: on hover the thumbnail is replaced by the project's index line (top-left); only the label is the link. */
+.gallery-label {
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .gallery-tile:hover .gallery-label,
+  .gallery-tile:focus-within .gallery-label {
+    opacity: 1;
+  }
+  .gallery-tile:hover .gallery-thumb,
+  .gallery-tile:focus-within .gallery-thumb {
+    visibility: hidden;
+  }
+}
+/* Touch: no hover — the whole tile is the (invisible) link, a tap opens the project directly. */
+@media (hover: none) {
+  .gallery-label {
+    inset: 0;
+    color: transparent;
+  }
+}
+
+/* EMAIL / COPIED: one hard blink — on instantly, ~280ms, off instantly (no fade, no extra flicker). */
+.email-flash {
+  opacity: 0;
+  animation: email-blink 280ms steps(1, end);
+}
+@keyframes email-blink {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .email-flash {
+    animation: email-fade 900ms ease;
+  }
+}
+@keyframes email-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  65% {
+    opacity: 1;
+  }
+}
+
+/* Language picker: current language blue; the others black, grey on hover. */
+.lang-option {
+  transition: color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lang-option:not([data-current]):not(.text-active):hover {
+    color: var(--color-muted);
+  }
 }
 
 /* Clock ⇄ date swap: quick crossfade; a 2px blur on the outgoing label blends the two states into one. */

@@ -1,12 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useSiteUI } from "@/components/site/SiteUI";
 import { groups, heroMedia, indexLine, indexName, numberLabel, projects, type Group, type Project } from "@/content/projects";
 import { setHeroFlight, slugFromPath } from "@/lib/heroFlight";
 import { BulgeUnderline } from "./BulgeUnderline";
+import { GalleryGrid } from "./GalleryGrid";
+
+const SNAP = "cubic-bezier(0.65, 0, 0.35, 1)"; // --ease-snap
+const OUT_MS = 300; // brief: ~0.3 s out
+const IN_MS = 400; // brief: ~0.4 s in
+// Far enough left to clear the barrier even when long index lines spill into column 3.
+const HIDDEN_X = "translateX(calc(-100% - 160px))";
 
 /**
  * PROJECT_INDEX (column 2, from the ABOUT line) + HOVER_THUMB preview (cols 4–5, ABOUT row).
@@ -16,6 +24,8 @@ import { BulgeUnderline } from "./BulgeUnderline";
  * - Hover a line → black + its hero fills the preview box (cover); no lift. Click → line turns blue and stays
  *   unravelled while the project opens (/projects/[slug]); the thumbnail flies into the hero (ProjectPanel).
  * Layout: DOMESTICS header on the ABOUT line; groups stacked 30px apart (not pinned to the EMAIL line).
+ * List ⇄ gallery: both live behind the "barrier" (left edge of column 2). The visible one slides left behind it,
+ * then the other shoots out from behind it (~0.3 s out + ~0.4 s in, --ease-snap). Open groups stay open.
  */
 export function ProjectIndex() {
   const [open, setOpen] = useState<Group | null>(null);
@@ -31,6 +41,53 @@ export function ProjectIndex() {
   }
   const current = slugFromPath(pathname);
   const active = pressed ?? current;
+
+  const t = useTranslations("ui");
+
+  // List ⇄ gallery switch.
+  const { view } = useSiteUI();
+  const [shownView, setShownView] = useState(view);
+  const listRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const switching = useRef(false);
+  const entering = useRef(false);
+  const [settled, setSettled] = useState(0); // bumps when a switch finishes, to pick up a toggle made mid-switch
+
+  useEffect(() => {
+    if (view === shownView || switching.current) return;
+    switching.current = true;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const outEl = shownView === "list" ? listRef.current : gridRef.current;
+    const anim = outEl?.animate(
+      reduced ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "translateX(0)" }, { transform: HIDDEN_X }],
+      { duration: OUT_MS, easing: SNAP, fill: "forwards" },
+    );
+    const swap = () => {
+      entering.current = true;
+      setShownView(view);
+    };
+    if (anim) anim.finished.then(swap, swap);
+    else swap();
+  }, [view, shownView, settled]);
+
+  useLayoutEffect(() => {
+    if (!entering.current) return;
+    entering.current = false;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const inEl = shownView === "list" ? listRef.current : gridRef.current;
+    const outEl = shownView === "list" ? gridRef.current : listRef.current;
+    outEl?.getAnimations().forEach((a) => a.cancel());
+    const anim = inEl?.animate(
+      reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: HIDDEN_X }, { transform: "translateX(0)" }],
+      { duration: IN_MS, easing: SNAP },
+    );
+    const done = () => {
+      switching.current = false;
+      setSettled((n) => n + 1); // if the view was toggled again mid-switch, run the next switch now
+    };
+    if (anim) anim.finished.then(done, done);
+    else done();
+  }, [shownView]);
 
   // Click on empty space — or Escape — closes the open group.
   useEffect(() => {
@@ -51,16 +108,23 @@ export function ProjectIndex() {
 
   return (
     <>
+      {/* The barrier: everything moving left past column 2's left edge is clipped. */}
+      <div
+        className="pointer-events-none relative"
+        style={{ gridColumn: "2 / span 4", gridRow: "2 / span 4", clipPath: "inset(-200vh -200vw -200vh 0)" }}
+      >
       <nav
+        ref={listRef}
         id="projects"
-        aria-label="Projects"
-        className="flex flex-col"
+        aria-label={t("projectsLabel")}
+        inert={shownView !== "list"}
+        className="pointer-events-auto absolute left-0 flex w-max flex-col"
         style={{
-          gridColumn: 2,
-          gridRow: "3 / span 2",
+          top: "calc(var(--row) + var(--gap))", // the ABOUT line
           // Groups stack from the ABOUT line with a fixed 30px gap (Figma's spacing at 1440 × 1117).
           // EXPLORATION is no longer pinned to the EMAIL line (William 2026-11-25), so the gap never shrinks.
           gap: 30,
+          visibility: shownView === "list" ? "visible" : "hidden",
         }}
       >
         {groups.map(({ name, projects: list }) => (
@@ -79,9 +143,19 @@ export function ProjectIndex() {
         ))}
       </nav>
 
+      <div
+        ref={gridRef}
+        inert={shownView !== "gallery"}
+        className="pointer-events-auto absolute left-0"
+        style={{ top: 33, visibility: shownView === "gallery" ? "visible" : "hidden" }} // 24px below the name
+      >
+        <GalleryGrid />
+      </div>
+      </div>
+
       {/* No hover thumbnail while a project is open: its content occupies cols 4–5. */}
       {/* After a press the thumbnail holds still until the panel takes it over (even if the mouse moves away). */}
-      <HoverPreview hovered={current ? null : (pressed ?? hovered)} />
+      <HoverPreview hovered={current || shownView === "gallery" ? null : (pressed ?? hovered)} />
     </>
   );
 }
@@ -107,6 +181,7 @@ function IndexGroup({
   current: string | null;
   onPress: (slug: string) => void;
 }) {
+  const t = useTranslations("ui");
   const headerRef = useRef<HTMLButtonElement>(null);
   const [headerHover, setHeaderHover] = useState(false);
   const listId = `index-${name.toLowerCase()}`;
@@ -125,7 +200,7 @@ function IndexGroup({
         onPointerLeave={() => setHeaderHover(false)}
         className="text-serifs relative flex h-17 cursor-pointer items-start text-left text-ink"
       >
-        {name}
+        {t(name)}
         <BulgeUnderline visible={isOpen || headerHover} hoverRef={headerRef} />
       </button>
       </h2>

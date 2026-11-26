@@ -1,0 +1,147 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ProjectMedia } from "@/components/ProjectMedia";
+import { portrait } from "@/content/projects";
+import { useSiteUI } from "./SiteUI";
+
+const SNAP = "cubic-bezier(0.65, 0, 0.35, 1)";
+const IN_MS = 300;
+const OUT_MS = 200; // exits faster than entrances
+
+/**
+ * DESKTOP / ABOUT (224:489). Fades in over whatever is showing (landing, gallery, open project);
+ * everything in cols 2–5 is obscured by the frosted glass, the left column stays usable (ABOUT is blue).
+ * - Portrait: col 2 on the ABOUT row (one row tall). Tagline: col 3. Text + downloads: col 4 (downloads at the row's bottom).
+ * - ESC: col 2, midway between the name and the portrait. Click anywhere except text/image/links, ESC,
+ *   ABOUT again or Escape closes it (fade).
+ */
+export function AboutOverlay() {
+  const { about, closeAbout } = useSiteUI();
+  const t = useTranslations("ui");
+  const [mounted, setMounted] = useState(about);
+  const ref = useRef<HTMLDivElement>(null);
+  const escRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(about);
+
+  if (about && !mounted) setMounted(true);
+
+  // Fade in (skip on first paint when opened by a direct /about link).
+  useLayoutEffect(() => {
+    if (!about || !ref.current) return;
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      return;
+    }
+    ref.current.getAnimations().forEach((a) => a.cancel());
+    ref.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: IN_MS, easing: SNAP });
+    escRef.current?.focus({ preventScroll: true });
+  }, [about]);
+
+  // Fade out, then unmount.
+  useEffect(() => {
+    if (about || !mounted || !ref.current) return;
+    const anim = ref.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OUT_MS, easing: SNAP, fill: "forwards" });
+    let alive = true;
+    anim.finished.then(
+      () => alive && setMounted(false),
+      () => {},
+    );
+    return () => {
+      alive = false;
+    };
+  }, [about, mounted]);
+
+  // Escape closes About first (before a project underneath).
+  useEffect(() => {
+    if (!about) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeAbout();
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
+  }, [about, closeAbout]);
+
+  if (!mounted) return null;
+
+  return (
+    <div
+      ref={ref}
+      data-overlay="about"
+      role="dialog"
+      aria-modal="false"
+      aria-label={t("aboutTitle")}
+      className="pointer-events-none fixed inset-0 z-50"
+      onClick={(e) => {
+        if (!(e.target as Element).closest("[data-about-keep]")) closeAbout();
+      }}
+    >
+      {/* Frosted "tracing paper" over cols 2–5 (the left column stays clear and usable). */}
+      <div className="glass pointer-events-auto absolute inset-y-0 right-0" style={{ left: "calc(var(--col1) + var(--gap))" }} />
+
+      <div className="page-grid pointer-events-none relative h-full" style={{ minHeight: 0 }}>
+        {/* Name stays crisp above the glass (decorative duplicate of the landing's h1). */}
+        <p className="text-serifs whitespace-nowrap" style={{ gridColumn: 2, gridRow: 2 }} aria-hidden translate="no">
+          WILLIAM_WALLACE_DYACK
+        </p>
+
+        {/* ESC: col 2, vertically midway between the name and the portrait (≈351px at 1440 × 1117). */}
+        <div className="absolute flex" style={{ left: "calc(var(--col1) + var(--gap))", top: "var(--about-esc-y)" }}>
+          <button
+            ref={escRef}
+            type="button"
+            data-about-keep
+            onClick={closeAbout}
+            className="text-serifs link-states pointer-events-auto cursor-pointer text-muted underline"
+            translate="no"
+          >
+            ESC
+          </button>
+        </div>
+
+        {/* IMAGE / PORTRAIT: col 2, ABOUT row, one row tall. */}
+        <div data-about-keep className="pointer-events-auto h-full w-max" style={{ gridColumn: 2, gridRow: 3 }}>
+          <ProjectMedia media={portrait} sizes="12vw" className="h-full" style={{ width: "auto" }} priority />
+        </div>
+
+        {/* "Industrial Designer based in Toronto": col 3, ABOUT line. */}
+        <div className="flex items-start" style={{ gridColumn: 3, gridRow: 3 }}>
+          <p data-about-keep className="text-content-body pointer-events-auto inline-block">
+            {t("aboutTagline")}
+          </p>
+        </div>
+
+        {/* ABOUT_CONTENT: col 4 — text at the top, downloads at the bottom of the ABOUT row. */}
+        <div className="flex flex-col items-start justify-between" style={{ gridColumn: 4, gridRow: 3 }}>
+          <p data-about-keep className="text-content-body pointer-events-auto" style={{ maxWidth: 259 }}>
+            {t("aboutText")}
+          </p>
+          <div className="flex flex-col items-start">
+            <a
+              data-about-keep
+              href="/files/william-dyack-portfolio.pdf"
+              target="_blank"
+              rel="noopener"
+              className="text-content-body link-states pointer-events-auto text-muted"
+            >
+              {t("portfolioDownload")}
+            </a>
+            <a
+              data-about-keep
+              href="/files/william-dyack-cv.pdf"
+              target="_blank"
+              rel="noopener"
+              className="text-content-body link-states pointer-events-auto text-muted"
+            >
+              {t("cvDownload")}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

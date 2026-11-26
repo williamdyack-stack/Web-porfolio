@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getProject, heroMedia, indexLine } from "@/content/projects";
 import type { Media } from "@/content/types";
+import { useSiteUI } from "@/components/site/SiteUI";
 import { slugFromPath, takeHeroFlight } from "@/lib/heroFlight";
 import { ProjectContent } from "./ProjectContent";
 
@@ -48,6 +48,8 @@ type Flight = { media: Media[]; from: Rect; to: Rect } | null;
 export function ProjectPanel() {
   const pathname = usePathname();
   const router = useRouter();
+  const { homePath } = useSiteUI();
+  // /about and /gallery are opened over a project without changing its URL, so only real paths close it.
   const target = slugFromPath(pathname);
 
   const [shown, setShown] = useState<string | null>(target);
@@ -166,15 +168,16 @@ export function ProjectPanel() {
   // Escape — or a click on empty space outside the content column — closes the project.
   useEffect(() => {
     if (!shown) return;
-    const close = () => router.push("/", { scroll: false });
+    const close = () => router.push(homePath, { scroll: false });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !e.defaultPrevented) close();
     };
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const t = e.target as Element;
-      // Links/buttons do their own thing (index, nav, clock, ESC); the content column is not "outside".
-      if (t.closest("a, button, [data-index-keep]") || columnRef.current?.contains(t)) return;
+      // Links/buttons do their own thing (index, nav, clock, ESC); the content column is not "outside";
+      // clicks on overlays (About, language picker) belong to them.
+      if (t.closest("a, button, [data-index-keep], [data-overlay]") || columnRef.current?.contains(t)) return;
       // Finishing a text selection isn't a click on empty space.
       if (window.getSelection()?.toString()) return;
       close();
@@ -185,7 +188,7 @@ export function ProjectPanel() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onClick);
     };
-  }, [shown, router]);
+  }, [shown, router, homePath]);
 
   const project = shown ? getProject(shown) : undefined;
   if (!project) return null;
@@ -217,7 +220,7 @@ export function ProjectPanel() {
         <div className="flex items-start justify-end" style={{ gridColumn: 3, gridRow: 2 }}>
           <Link
             ref={(el) => void (fadeRefs.current[2] = el)}
-            href="/"
+            href={homePath}
             scroll={false}
             className="text-serifs link-states pointer-events-auto text-muted underline"
             translate="no"

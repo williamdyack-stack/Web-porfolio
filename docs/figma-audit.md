@@ -18,7 +18,7 @@ Behaviour, layout rules and decisions live in `docs/design-brief.md` (authoritat
 - Tailwind: `colors.{ink,muted,active,paper,diffuse}`; extend `spacing` with the space tokens; `--ease-snap: cubic-bezier(0.65,0,0.35,1)` for all motion.
 - Project index group spacing is **not** a token: groups are spread `space-between` from the ABOUT line to the EMAIL line (≈30px at 1440 × 1117).
 - Deliberately unbound spacing: mobile tap-row offsets 14 / 15 / 49, mobile gallery header 25, CANTILEVER PROCESS header offset 40, REIGER STEP_GRID 54 / 44.
-- **Fonts:** Adobe Fonts CSS kit `ygh0onp` (Unica + Times New Roman, every page) and JS kit `ppg2ylf` (Japanese, `ja` pages only), licensed via William's subscription. See "Font loading" in `docs/design-brief.md`.
+- **Fonts:** Adobe Fonts CSS kit `bne1rsi` (Unica + Times New Roman, every page) and JS kit `ppg2ylf` (Japanese, `ja` pages only), licensed via William's subscription. See "Font loading" in `docs/design-brief.md`.
 
 ---
 

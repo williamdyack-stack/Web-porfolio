@@ -51,7 +51,9 @@ export function ProjectMedia({
           width={media.width}
           height={media.height}
           sizes={sizes}
-          priority={priority}
+          // Next 16: `priority` is deprecated — heroes load eagerly at high priority instead.
+          loading={priority ? "eager" : undefined}
+          fetchPriority={priority ? "high" : undefined}
           style={fill}
         />
       ) : (

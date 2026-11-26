@@ -39,7 +39,7 @@ Display names exactly as shown in the index (Serifs style). Slugs are lowercase-
 - Column 1 is fixed at 291.2px (absorbs the left margin) so the left-column text sits flush on the page edge; columns 2–5 share the rest equally.
 - Left column (fixed, never moves): clock (19:12:02) on row 2, ABOUT row 3, EMAIL row 4, ENGLISH top of row 5, GALLERY bottom of row 5.
 - Column 2: WILLIAM_WALLACE_DYACK on row 2; PROJECT_INDEX from row 3.
-- Colours: grey #A7A7A7 `muted` (inactive nav, inactive project lines, ESC), black `Ink` (name, clock, group headers, active text), blue #0000EE `active` (active project line).
+- Colours: grey #A7A7A7 `muted` (inactive nav, clock, inactive project lines, ESC), black `Ink` (name, group headers, active text), blue #0000EE `active` (active project line).
 
 ## Responsive behaviour: desktop → tablet → mobile
 Confirmed by William 2026-11-25.
@@ -95,7 +95,7 @@ Confirmed by William 2026-11-25. **This replaces the earlier "EMAIL" → "EMAIL 
 
 ### Link states and hover microinteractions (desktop / pointer devices)
 Confirmed by William 2026-11-25.
-- **Colour states — all pressable content text** (project lines, ABOUT, EMAIL, ENGLISH, GALLERY, ESC, BACK_TO_TOP, downloads): grey `muted` → black `Ink` on hover → blue `active` on press.
+- **Colour states — all pressable content text** (project lines, ABOUT, EMAIL, ENGLISH, GALLERY, the clock, ESC, BACK_TO_TOP, downloads): grey `muted` → black `Ink` on hover → blue `active` on press.
 - **No lift on hover (removed by William 2026-11-25).** Project index lines only change colour on hover (grey → black), like every other link; no rise, no scale. (The earlier 3px lift / 12 → 13px grow was built in step 3 and taken out.) Colour timing ~150–200ms on `--ease-snap`.
 - **Group headers (DOMESTICS, SOLUTIONS, EXPLORATION — Serif headers, black): no lift.** On hover an underline appears.
   - **"Bulging" underline:** the underline runs the full length of the header word. Its natural thickness is **0.25px**. Where the cursor is along the word (e.g. over the "O" in DOMESTICS), it swells to **1px** and tapers smoothly back to 0.25px in both directions, drawn as a lens centred on the line. **Tuned by William 2026-11-25:** the original 0.35px bulge was too subtle and the line sat too far below the word — the underline now sits directly under the caps (centre 14px below the header top, not 18px as in Figma), bulge 0.25 → 1px, σ = 14px. The bulge follows the cursor as it moves along the word. Only the *thickness* changes; the length always matches the word.
@@ -194,6 +194,12 @@ Confirmed by William 2026-11-25.
 - Downloads: `Portfolio Download` → `/files/william-dyack-portfolio.pdf`, `CV Download` → `/files/william-dyack-cv.pdf` (open in a new tab; `download` attribute optional).
 - Reduced motion: same fades.
 
+### As built (step 5, 2026-11-25) — values not in the brief, to confirm by eye
+- **About:** fades in 300ms / out 200ms (`--ease-snap`). Frosted glass covers cols 2–5; the left column stays clear and usable. Opened from the landing or gallery it has its own URL (`/about`); opened over a project it doesn't change the URL (the project's link stays). Escape closes About first, before any project underneath. Downloads use the site link colours (grey → black → blue, per "Link states"), not black as drawn in Figma.
+- **List ⇄ gallery:** list out 300ms, grid in 400ms (and back), both `--ease-snap`, clipped at the barrier; open groups stay open. `/gallery` has its own URL; opening a project from the gallery keeps the gallery beside it, and closing returns to `/gallery`. Gallery cells follow the window height (137.7px at 1440 × 1117) and are capped so the grid never runs into cols 4–5. Hover label/thumbnail swap is instant; on touch screens the whole tile is the link.
+- **EMAIL:** one hard blink, on for 280ms (reduced motion: 900ms soft fade). If the clipboard isn't available, EMAIL opens a `mailto:` link instead.
+- **Language picker:** UI only until step 8 — choosing a language turns it blue and slides the list off (400ms) but doesn't switch locale yet. 日本語 uses the system Japanese font until the `ppg2ylf` kit is loaded on `ja` pages.
+
 ## Gallery view (GALLERY VIEW_GRID frame, 213-171)
 - GALLERY_GRID: starts 24px below the bottom of WILLIAM_WALLACE_DYACK and ends level with the top of ENGLISH (does not sit on the page grid rows). Left edge on grid col 2.
 - 3 columns × 4 rows, 20px gaps, **square cells** (decided 2026-11-25; 137.7 × 137.7 at 1440, grid 453px wide), images fill their cells (object-fit: cover). 11 tiles in project-number order.
@@ -203,6 +209,7 @@ Confirmed by William 2026-11-25.
 ## Clock (desktop and mobile)
 Confirmed by William 2026-11-25.
 - Live, ticking every second, 24-hour **HH:MM:SS** (e.g. 19:12:02).
+- **Colour (changed by William 2026-11-25):** the clock/date is grey `muted` like the other left-column links (not black as in Figma), with the same states: `muted` → `Ink` on hover → `active` on press.
 - **Press/tap the clock:** it switches to today's date written out in words, e.g. "NOVEMBER 25 2026" (Serifs style is uppercase; month name in full, no comma). Press again to return to the time. Swap with a quick fade.
 - Use the **visitor's own time zone** (confirmed 2026-11-25). Render on the client only, to avoid a server/client time mismatch on load.
 - In other languages, the month name follows the selected language (`Intl.DateTimeFormat`).
@@ -222,6 +229,12 @@ Decided by William 2026-11-25.
 - **Build order:** get the site working in English first, then install next-intl, configure `[locale]` routing for the 5 locales, extract hardcoded text, generate the translations.
 - **Never translate** (`translate="no"`): WILLIAM_WALLACE_DYACK, project names/numbers (e.g. "(002) HUNTINGTON_TABLE_2025"), ESC, the "EMAIL / COPIED" graphic (unless William decides otherwise).
 - **Translate:** nav (ABOUT, EMAIL, GALLERY/LIST, and the language item, which shows the current language's own name), group headers (DOMESTICS…), section headers, captions, About text, downloads, BACK TO TOP, the clock date (`Intl.DateTimeFormat`).
+- **As built (2026-11-25, brought forward from step 8 at William's request):**
+  - `next-intl` 4 with `src/app/[locale]/…` routes; English is unprefixed (`/projects/vessel`), the others prefixed (`/fr/projects/vessel`); `/en/…` redirects to the unprefixed URL. Locale read via `next/root-params` (keeps pages static with Cache Components). First visit: browser language if supported (else English), remembered in the `NEXT_LOCALE` cookie (`src/proxy.ts`).
+  - Dictionaries: `messages/<locale>.json` — `ui` (interface text, incl. `languageName` = the language's own name shown in place of ENGLISH) and `content`, a list of `[English, translation]` pairs for section headers, captions and text blocks (keyed by the English text in `projects.ts`; missing → English). Source of all translations: `scripts/make-messages.py` (edit there, re-run to regenerate). **Translations are first drafts by Claude Code — to review.**
+  - Choosing a language: it turns blue, the list slides off (400ms), then the same page loads in that language (switch happens just after the list leaves, so the slide isn't cut off by the page change).
+  - Clock date per language via `Intl`: "NOVEMBER 25 2026", "25 NOVEMBRE 2026", "25. NOVEMBER 2026", "25 DE NOVIEMBRE DE 2026", "2026年11月25日".
+  - Japanese: JS kit `ppg2ylf` loads on `ja` pages only; it registers the face as `"meiryo"`, which is put first in both font stacks for `html:lang(ja)`.
 - **Language picker (desktop/tablet) — reference frame DESKTOP / LANGUAGE_OPEN (274-312), layer `LANGUAGE_PICKER`.** Redesigned by William 2026-11-25 (replaces the earlier small two-column stack, now archived).
   - Pressing ENGLISH (the language item) brings up a **full-screen list of giant language names** over the page, in the style of the EMAIL COPIED graphic: **ENGLISH, FRANÇAIS, DEUTSCH, ESPAÑOL, 日本語**, one per line, stacked from the top.
   - Text style **"Language picker"**: Neue Haas Unica W1G **Bold**, **202px**, line height 211px, letter spacing −4%, UPPERCASE, left-aligned, colour `Ink`. Japanese uses William's Japanese font at the same size.
@@ -357,11 +370,12 @@ Older drafts "iPhone 14 & 15 Pro - 1 … 4" (224-559, 224-564, 224-579, 224-603)
 
 ### Font loading (provided by William 2026-11-25; kits split 2026-11-25) — supersedes the licensing warnings in the audit
 - **Two Adobe Fonts web projects** (licensing covered by William's Adobe Fonts subscription; nothing is self-hosted):
-  - **`ygh0onp` — Latin, CSS kit:** Neue Haas Unica (Light, Regular, Bold) + Times New Roman. Used on every page.
+  - **`bne1rsi` — Latin, CSS kit:** Neue Haas Unica (Light, Regular, Bold) + Times New Roman. Used on every page.
+  - Kit history: replaced the original kit `ygh0onp` (which returned 412 while it contained the Japanese font) on 2026-11-25. Family names in the kit CSS: `"neue-haas-unica"` and `"times-new-roman"` (mapped to `--font-sans` / `--font-serif`). The kit serves Unica 300/400/700 (Light added by William 2026-11-25; italics at 400/700) and Times New Roman 400/700 (+ italics) — every weight the text styles use.
   - **`ppg2ylf` — Japanese, JS kit:** the Japanese font only. Used on `ja` pages only.
-  - Why two: Adobe won't serve a kit that contains Japanese, Chinese or Korean fonts as CSS (the CSS link returns **412 Precondition Failed**). CJK fonts are dynamic subsets and need the JavaScript embed, so they live in their own kit. Never add a CJK font back into `ygh0onp`.
+  - Why two: Adobe won't serve a kit that contains Japanese, Chinese or Korean fonts as CSS (the CSS link returns **412 Precondition Failed**). CJK fonts are dynamic subsets and need the JavaScript embed, so they live in their own kit. Never add a CJK font back into `bne1rsi`.
 - **Latin fonts (Unica + Times New Roman):** one stylesheet covers all of them:
-  `<link rel="stylesheet" href="https://use.typekit.net/ygh0onp.css">`
+  `<link rel="stylesheet" href="https://use.typekit.net/bne1rsi.css">`
   In Next.js App Router, add it once in the root layout (`src/app/layout.tsx` now; `src/app/[locale]/layout.tsx` after step 8), in `<head>`, with `<link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous">` before it. Read the exact `font-family` names from that CSS file (Adobe uses its own names, e.g. lowercase-hyphenated) and map them to the Tailwind font tokens (`serif` = Times New Roman, `sans` = Unica).
 - **Japanese font (step 8):** load kit **`ppg2ylf`** only on `ja` pages with `next/script` (`strategy="afterInteractive"`), using the kit loader William supplied:
   ```js
@@ -403,7 +417,7 @@ Check each page for correct labelling and layout:
 ## Reminders before handoff (resolve these before sending to Claude Code)
 - [x] Mobile gallery tap interaction described (image grows to the margins, content fades in, gallery under frosted glass).
 - [x] Languages chosen: English, French, German, Spanish, Japanese (Arabic dropped); picker has no search bar.
-- [x] Fonts supplied: Adobe Fonts CSS kit `ygh0onp` (Unica, Times New Roman) + JS kit `ppg2ylf` (Japanese).
+- [x] Fonts supplied: Adobe Fonts CSS kit `bne1rsi` (Unica, Times New Roman) + JS kit `ppg2ylf` (Japanese).
 - [x] Translation approach decided: next-intl, `[locale]` URL routing, local JSON dictionaries (after the English site works).
 - [x] Clock uses the visitor's local time.
 - [x] EMAIL → EMAIL COPIED transition: now the full-screen strobe (desktop 280-2, mobile 258-257); old label swap scrapped.

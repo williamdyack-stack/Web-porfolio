@@ -10,13 +10,13 @@ export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/projects/[slug]">): Promise<Metadata> {
   const project = getProject((await params).slug);
   return project ? { title: `${indexLine(project)} — William Wallace Dyack` } : {};
 }
 
 // Params are read inside <Suspense> so navigating between projects stays instant (Cache Components).
-export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+export default function ProjectPage({ params }: PageProps<"/[locale]/projects/[slug]">) {
   return (
     <Suspense fallback={null}>
       <KnownProject params={params} />
@@ -24,7 +24,7 @@ export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
   );
 }
 
-async function KnownProject({ params }: { params: PageProps<"/projects/[slug]">["params"] }) {
+async function KnownProject({ params }: { params: PageProps<"/[locale]/projects/[slug]">["params"] }) {
   if (!getProject((await params).slug)) notFound();
   return null;
 }

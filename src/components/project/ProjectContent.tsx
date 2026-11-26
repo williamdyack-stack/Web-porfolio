@@ -1,4 +1,6 @@
+import { useTranslations } from "next-intl";
 import { ProjectMedia } from "@/components/ProjectMedia";
+import { useContentText } from "@/content/useContentText";
 import type { Align, Item, Media, Project } from "@/content/types";
 
 /** Content column = grid cols 4–5 (538.67px at 1440). Box widths in the data are Figma px at that width. */
@@ -8,9 +10,10 @@ const justify: Record<Align, string> = { start: "flex-start", center: "center", 
 const SIZES = "(min-width: 834px) 38vw, 100vw";
 
 function Caption({ text, width }: { text: string; width?: number }) {
+  const tc = useContentText();
   return (
     <p className="text-content-body mt-12 whitespace-pre-line" style={{ width: width ? pct(width) : undefined }}>
-      {text}
+      {tc(text)}
     </p>
   );
 }
@@ -26,6 +29,7 @@ function MediaBox({ m, priority }: { m: Media; priority?: boolean }) {
 }
 
 function ItemView({ item, hero }: { item: Item; hero?: boolean }) {
+  const tc = useContentText();
   switch (item.kind) {
     case "figure":
       return (
@@ -51,7 +55,7 @@ function ItemView({ item, hero }: { item: Item; hero?: boolean }) {
             {item.cells.map((c, i) =>
               c.kind === "text" ? (
                 <p key={i} className="text-content-body whitespace-pre-line" style={{ width: pct(c.width) }}>
-                  {c.text}
+                  {tc(c.text)}
                 </p>
               ) : (
                 <div key={i} style={{ width: pct(c.cell ? c.cell[0] : c.box[0]) }}>
@@ -89,7 +93,7 @@ function ItemView({ item, hero }: { item: Item; hero?: boolean }) {
         <div className="flex flex-col gap-24" style={{ width: pct(item.width) }}>
           {item.paragraphs.map((p, i) => (
             <p key={i} className="text-content-body whitespace-pre-line">
-              {p}
+              {tc(p)}
             </p>
           ))}
         </div>
@@ -103,13 +107,15 @@ function ItemView({ item, hero }: { item: Item; hero?: boolean }) {
  * SECTION_LABEL shows the current one; each section carries its header for that.
  */
 export function ProjectContent({ project, onBackToTop }: { project: Project; onBackToTop: () => void }) {
+  const t = useTranslations("ui");
+  const tc = useContentText();
   return (
     <>
       {project.sections.map((s, si) => (
         <section
           key={s.id}
-          data-section-header={s.header ?? ""}
-          aria-label={s.header ?? undefined}
+          data-section-header={s.header ? tc(s.header) : ""}
+          aria-label={s.header ? tc(s.header) : undefined}
           className={si === project.sections.length - 1 ? "pb-66" : "pb-120"}
         >
           <div className="flex flex-col gap-24">
@@ -121,7 +127,7 @@ export function ProjectContent({ project, onBackToTop }: { project: Project; onB
       ))}
       <div className="flex justify-center pb-64">
         <button type="button" onClick={onBackToTop} className="text-serifs link-states cursor-pointer text-muted">
-          BACK TO TOP
+          {t("backToTop")}
         </button>
       </div>
     </>

@@ -104,7 +104,7 @@ Format: `Figma layer` (node id) → file. Sizes are display size at 1440.
 - Dividers, glass strips → CSS, not assets
 
 ## Fonts
-- Not files: fonts load from Adobe Fonts kits `ygh0onp` (CSS, Latin) and `ppg2ylf` (JS, Japanese) (see "Font loading" in the main note).
+- Not files: fonts load from Adobe Fonts kits `bne1rsi` (CSS, Latin) and `ppg2ylf` (JS, Japanese) (see "Font loading" in the main note).
 
 ## Files supplied by William (2026-11-25)
 - Portfolio_WilliamDyack.pdf (43 pages) → `public/files/william-dyack-portfolio.pdf` — **compressed to 9.8 MB** (from 25.4 MB; photos downsampled to 1400px, JPEG q75; text and drawings untouched). Already in place.

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
 // One shared ticking store, aligned to the start of each second. Client-only (visitor's own time zone).
@@ -38,11 +39,20 @@ function subscribe(cb: () => void) {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const timeText = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-// "NOVEMBER 25 2026" — month in full, no comma. Month name follows the page language (step 8).
-const dateText = (d: Date, locale = "en") =>
-  `${new Intl.DateTimeFormat(locale, { month: "long" }).format(d).toUpperCase()} ${d.getDate()} ${d.getFullYear()}`;
+// English: "NOVEMBER 25 2026" — month in full, no comma. Other languages: their own natural order and
+// month name via Intl (e.g. "25 NOVEMBRE 2026", "25. NOVEMBER 2026", "2026年11月25日"), uppercased, no commas.
+const dateText = (d: Date, locale: string) =>
+  locale === "en"
+    ? `${new Intl.DateTimeFormat("en", { month: "long" }).format(d).toUpperCase()} ${d.getDate()} ${d.getFullYear()}`
+    : new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" })
+        .format(d)
+        .replace(/,/g, "")
+        .toLocaleUpperCase(locale);
 
-/** Clock (Components: Clock): live HH:MM:SS; press toggles today's date written out, with a quick fade. */
+/**
+ * Clock (Components: Clock): live HH:MM:SS; press toggles today's date written out, with a quick fade.
+ * Colour states like the other left-column links: muted → ink on hover → active on press (William 2026-11-25).
+ */
 export function Clock() {
   const date = useSyncExternalStore(
     subscribe,
@@ -50,12 +60,13 @@ export function Clock() {
     () => null, // server: render nothing (no server/client time mismatch)
   );
   const [showDate, setShowDate] = useState(false);
+  const locale = useLocale();
 
   return (
     <button
       type="button"
       onClick={() => setShowDate((v) => !v)}
-      className="text-serifs relative block cursor-pointer whitespace-nowrap text-left"
+      className="text-serifs link-states relative block cursor-pointer whitespace-nowrap text-left text-muted"
       aria-pressed={showDate}
     >
       {/* Both labels stay mounted and crossfade; the hidden one doesn't take space. */}
@@ -63,7 +74,7 @@ export function Clock() {
         {date ? timeText(date) : " "}
       </span>
       <span className="clock-fade absolute left-0 top-0" data-visible={showDate} aria-hidden={!showDate}>
-        {date ? dateText(date) : ""}
+        {date ? dateText(date, locale) : ""}
       </span>
     </button>
   );

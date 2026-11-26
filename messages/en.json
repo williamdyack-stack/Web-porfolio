@@ -1,0 +1,26 @@
+{
+  "ui": {
+    "about": "ABOUT",
+    "email": "EMAIL",
+    "gallery": "GALLERY",
+    "list": "LIST",
+    "languageName": "ENGLISH",
+    "languageMobile": "LANGUAGE",
+    "DOMESTICS": "DOMESTICS",
+    "SOLUTIONS": "SOLUTIONS",
+    "EXPLORATION": "EXPLORATION",
+    "backToTop": "BACK TO TOP",
+    "aboutTagline": "Industrial Designer based in Toronto",
+    "aboutText": "I work through experimentation. Problem solving. Questioning.",
+    "portfolioDownload": "Portfolio Download",
+    "cvDownload": "CV Download",
+    "skipToProjects": "Skip to projects",
+    "projectsLabel": "Projects",
+    "galleryLabel": "Gallery",
+    "copyEmail": "Copy email address",
+    "chooseLanguage": "Choose language",
+    "aboutTitle": "About",
+    "galleryTitle": "Gallery"
+  },
+  "content": []
+}

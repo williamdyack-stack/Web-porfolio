@@ -48,7 +48,7 @@ type Flight = { media: Media[]; from: Rect; to: Rect } | null;
 export function ProjectPanel() {
   const pathname = usePathname();
   const router = useRouter();
-  const { homePath } = useSiteUI();
+  const { homePath, about } = useSiteUI();
   // /about and /gallery are opened over a project without changing its URL, so only real paths close it.
   const target = slugFromPath(pathname);
 
@@ -174,6 +174,7 @@ export function ProjectPanel() {
     };
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (about) return; // with About open, an empty-space click closes About only
       const t = e.target as Element;
       // Links/buttons do their own thing (index, nav, clock, ESC); the content column is not "outside";
       // clicks on overlays (About, language picker) belong to them.
@@ -188,7 +189,7 @@ export function ProjectPanel() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onClick);
     };
-  }, [shown, router, homePath]);
+  }, [shown, router, homePath, about]);
 
   const project = shown ? getProject(shown) : undefined;
   if (!project) return null;

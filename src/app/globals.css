@@ -409,8 +409,43 @@ html:has([data-project-panel]) .landing-root {
 .m-reveal {
   animation: m-fade-in 400ms var(--ease-snap) 750ms both;
 }
-.m-name-in {
-  animation: m-fade-in 200ms var(--ease-snap) both;
+/* Mobile index name: grows out of the number (width 0 → its own width) so the centred line re-centres as it
+   widens; slight spring on the way out, quicker ease-out back (same feel as the desktop reveal). */
+.m-name {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    width 200ms var(--ease-out),
+    opacity 200ms var(--ease-out);
+}
+.m-name > span {
+  display: inline-block;
+  transform: translateX(-0.75em);
+  transition: transform 200ms var(--ease-out);
+}
+.m-name[data-revealed="true"] {
+  width: var(--w, auto);
+  opacity: 1;
+  transition:
+    width 300ms var(--ease-spring),
+    opacity 300ms var(--ease-out);
+}
+.m-name[data-revealed="true"] > span {
+  transform: none;
+  transition: transform 300ms var(--ease-spring);
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-name,
+  .m-name[data-revealed="true"] {
+    transition: opacity 200ms ease;
+  }
+  .m-name > span {
+    transform: none;
+  }
 }
 @keyframes m-fade-in {
   from {
@@ -443,6 +478,56 @@ html:has([data-project-panel]) .landing-root {
   }
   .lang-list {
     padding-top: var(--m-y-228);
+  }
+}
+
+/* ---------- Opening loader: WILLIAM → WALLACE → DYACK, ~333ms each, hard cuts, 1 s total ---------- */
+/* The overlay holds for 1 s, then cuts out (steps → no fade). Each word is shown for one third of it. */
+.site-loader {
+  animation: loader-hold 1000ms steps(1, end) forwards;
+}
+@keyframes loader-hold {
+  from {
+    visibility: visible;
+  }
+  to {
+    visibility: hidden;
+  }
+}
+.loader-word {
+  visibility: hidden;
+  animation: loader-word 333ms steps(1, end);
+}
+.loader-word:nth-child(2) {
+  animation-delay: 333ms;
+}
+.loader-word:nth-child(3) {
+  animation-delay: 666ms;
+  animation-duration: 334ms;
+}
+@keyframes loader-word {
+  from {
+    visibility: visible;
+  }
+  to {
+    visibility: visible;
+  }
+}
+/* Held on plain white until Unica Bold has loaded (set/cleared by LOADER_SCRIPT; max 1.5 s). */
+html.loader-wait .site-loader,
+html.loader-wait .loader-word {
+  animation-play-state: paused;
+}
+html.loader-wait .loader-word {
+  visibility: hidden !important;
+}
+/* Once per visit, and never with reduced motion. */
+html.no-loader .site-loader {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-loader {
+    display: none;
   }
 }
 

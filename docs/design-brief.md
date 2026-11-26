@@ -83,6 +83,12 @@ Confirmed by William 2026-11-25. **This replaces the earlier "EMAIL" → "EMAIL 
 - A rapid multi-flash strobe covering most of the screen would risk triggering photosensitive seizures, so the design is **one hard blink** (see above) — within WCAG 2.3.1's ≤3 flashes per second. Keep it to exactly one on/off.
 - With "reduce motion" on (`prefers-reduced-motion: reduce`): show the text once with a soft fade in/out instead of the hard cut.
 
+## Loading animation (William 2026-11-26) — reference frames DESKTOP / LOADING_01, _02, _03 (293:397, 293:442, 293:444)
+- When the site opens, three words appear one after another on white: **WILLIAM → WALLACE → DYACK**, about **333ms each with hard cuts** (no fades), **1 second total**, then a **hard cut to the landing** (or to whatever page the link opened).
+- Type (from the frames): Neue Haas Unica W1G **Bold**, letter spacing −7%, colour `Ink`, line height 321px. WILLIAM 357px and WALLACE 320px with their left edge at x 32; DYACK 357px, centred (x 187); all 325px from the top of the 1117px frame. Scaled with the window (sizes and x in vw from 1440, y in viewport height from 1117).
+- **Once per visit** (per browser tab session; a reload or language switch in the same tab doesn't replay it). **Skipped entirely with reduced motion.**
+- As built: pure CSS in the server HTML so it plays from the first paint; a tiny inline script decides before paint whether to skip it, and holds it on plain white until Unica Bold has loaded (max 1.5 s) so the words never flash in a fallback font. Without JavaScript it simply plays.
+
 ## Landing page and project index (frames 92-2 → 97-1353)
 1. **On open** (92-2): PROJECT_INDEX shows the three group headers (DOMESTICS, SOLUTIONS, EXPLORATION) with only the numbers below each, e.g. (001) … (005), in grey.
    - **Every number is its project's link (William 2026-11-25).** Hovering a number unravels just that line's name (and shows the hover thumbnail); clicking it opens the project. The name never pops in instantly: it eases out *of the number* — clipped at the number's edge, sliding out with a slight spring (`--ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1)`, ~450ms) — and eases back in on leave (~300ms, `--ease-snap`). Opening a group by pressing its header unravels all its names with the same motion. Reduced motion: fade only.
@@ -189,7 +195,7 @@ Confirmed by William 2026-11-25.
 - Clicking ABOUT **fades in** the About content on top of whatever is currently showing (landing, open project, gallery), with everything underneath obscured by the same **frosted glass** (tracing-paper overlay).
 - Content (as in the frame): IMAGE / PORTRAIT (cols 2, ABOUT line), "Industrial Designer based in Toronto" (col 3), the About text and the downloads "Portfolio Download", "CV Download" (cols 4–5).
 - **ESC** (amended 2026-11-25): left edge on column 2, in line with WILLIAM_WALLACE_DYACK and the portrait, and **vertically centred between the bottom of the name and the top of the portrait** (equal ~96px gaps at 1440 × 1117; y ≈ 351). It fades in and out with the About content. Clicking it fades About out. In code: position it at the midpoint between the banner line and the ABOUT row so it stays equidistant at any window height.
-- **Clicking anywhere except the text, image or links** also hides About (fade out).
+- **Clicking anywhere except the text, image or links** also hides About (fade out) — **including the left column's empty space** (William 2026-11-26). Over an open project, that click closes About only. Mobile: tapping empty space on About closes it like ESC (back to the Menu).
 - ABOUT in the left column turns blue (`active`) while About is open (assumed; same as other pressed links).
 - Downloads: `Portfolio Download` → `/files/william-dyack-portfolio.pdf`, `CV Download` → `/files/william-dyack-cv.pdf` (open in a new tab; `download` attribute optional).
 - Reduced motion: same fades.
@@ -307,7 +313,7 @@ Older drafts "iPhone 14 & 15 Pro - 1 … 4" (224-559, 224-564, 224-579, 224-603)
 - This means project pages, About, gallery and the menu must be overlays on the landing (not separate full-page loads that replace it).
 
 ### 1. Landing, at the top of the page (IPHONE / LANDING)
-- Only the name (WILLIAM_WALLACE_DYACK, centred, y 156) and the project index. No clock, no +, no divider.
+- The name (WILLIAM_WALLACE_DYACK, centred, y 156), the project index, **and the clock + `+` (always visible — William 2026-11-26)**. No divider until scrolling starts.
 - Project index: group headers (black) and project numbers (grey #A7A7A7), each a full-width 44pt tap row, centred; first line of text at y 298. 50pt extra space between groups.
 - **Tapping a group header** (e.g. DOMESTICS) unravels its full written list, like desktop: "(001) REIGER_LAMP_2026", etc. The whole block stays centred on the screen, so lines re-centre (shift left) as they get wider. Use centred text alignment; don't animate a fixed left edge.
 - The list is taller than the screen; the page scrolls.
@@ -354,7 +360,7 @@ Older drafts "iPhone 14 & 15 Pro - 1 … 4" (224-559, 224-564, 224-579, 224-603)
 - Below 834px a separate mobile tree renders (both are in the server HTML and CSS shows the right one; after load only the matching one stays mounted). Positions are the iPhone-frame coordinates measured from `max(59px, env(safe-area-inset-top))`.
 - Top bar on the landing fades in over the first **80px** of scroll and stays until scroll position 0; returning part-way down from a project keeps it visible.
 - Overlay pages (menu, About, gallery, project) frost the landing with **80% white + 10px blur**; the landing stays pinned at its scroll position underneath and is restored on return.
-- `+` ⇄ `×`: 300ms rotation (`--ease-snap`); reduced motion swaps instantly. `+` appears with the bar (not at the very top of the landing, per IPHONE / LANDING).
+- `+` ⇄ `×`: 300ms rotation (`--ease-snap`); reduced motion swaps instantly. **The clock and `+` are always visible on the mobile landing, including at the very top (William 2026-11-26 — overrides IPHONE / LANDING, which shows neither).** Only the bar glass and divider fade in with scrolling.
 - Project opening: hero immediately; everything else fades in over 400ms after **0.75 s**. Closing zip: 250ms into the divider + 250ms out of it (≈0.5 s total).
 - Gallery tile → hero: 450ms growth, then the content's 0.75 s reveal; ESC fades the content (250ms) and shrinks the hero back into its tile (450ms).
 - Mobile grids (REIGER steps, TEKNION affordances) keep their columns, scaled to the 353pt column; rows stack. Mobile BACK TO TOP uses the IPHONE frame style (Content Body, underlined, black).

@@ -3,6 +3,8 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { locale as rootLocale } from "next/root-params";
 import { notFound } from "next/navigation";
 import Script from "next/script";
+import { InlineScript } from "@/components/site/InlineScript";
+import { Loader, LOADER_SCRIPT } from "@/components/site/Loader";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -28,14 +30,19 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   if (!hasLocale(routing.locales, locale)) notFound();
 
   return (
-    <html lang={locale}>
+    // suppressHydrationWarning: LOADER_SCRIPT may add the `no-loader` class to <html> before React hydrates.
+    <html lang={locale} suppressHydrationWarning>
       <head>
         {/* Adobe Fonts kit bne1rsi: Neue Haas Unica + Times New Roman */}
         <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://p.typekit.net" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://use.typekit.net/bne1rsi.css" />
+        {/* Before first paint (after the font CSS): skip the loader if it already played in this tab or with
+            reduced motion; otherwise hold it until Unica Bold is ready. */}
+        <InlineScript html={LOADER_SCRIPT} />
       </head>
       <body>
+        <Loader />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         {locale === "ja" && (
           <Script id="adobe-fonts-ja" strategy="afterInteractive">

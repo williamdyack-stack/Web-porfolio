@@ -243,6 +243,22 @@ export function MobileSite() {
     } else if (page === "gallery") ui.setView("list");
   };
 
+  // About: a tap on empty space closes it, like ESC (back to the Menu). The portrait, text and links don't.
+  const onEscRef = useRef(onEsc);
+  useEffect(() => {
+    onEscRef.current = onEsc;
+  });
+  useEffect(() => {
+    if (page !== "about") return;
+    const onClick = (e: MouseEvent) => {
+      const t = e.target as Element;
+      if (t.closest("a, button, figure, [data-overlay='language']")) return;
+      onEscRef.current();
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [page]);
+
   const banner = page === "project" && project ? indexLine(project) : "WILLIAM_WALLACE_DYACK";
 
   return (
@@ -311,7 +327,8 @@ export function MobileSite() {
       <div className="m-fixed-col pointer-events-none fixed top-0 z-30" style={{ height: "var(--m-y-234)" }}>
         {/* Glass above the divider: content fades out as it passes up behind it. */}
         <div className="m-bar-glass absolute inset-0" style={{ opacity: bar }} aria-hidden />
-        <div className="absolute" style={{ left: 20, top: "var(--m-top)", opacity: bar, pointerEvents: bar > 0.5 ? "auto" : "none" }}>
+        {/* Clock and +/× are always there, on the landing too (William 2026-11-26); only the glass and divider fade with scroll. */}
+        <div className="pointer-events-auto absolute" style={{ left: 20, top: "var(--m-top)" }}>
           <Clock />
         </div>
         <button
@@ -326,8 +343,7 @@ export function MobileSite() {
             width: 64,
             height: 44,
             padding: "15px 20px 0 0",
-            opacity: bar,
-            pointerEvents: bar > 0.5 ? "auto" : "none",
+            pointerEvents: "auto",
           }}
         >
           <span className="m-toggle text-serifs block text-ink" data-crossed={crossed}>
@@ -387,17 +403,36 @@ function dividerY() {
 
 /* ------------------------------------------------------------------ */
 
-/** IPHONE / LANDING index: centred 44pt tap rows, 50pt between groups; headers unravel their list. */
+/**
+ * IPHONE / LANDING index: centred 44pt tap rows, 50pt between groups; headers unravel their list.
+ * Names unravel like on desktop — with a mouse, hovering a number reveals its name; opening a group reveals all —
+ * but centred: the line grows out of the number with the same slight spring and re-centres as it widens.
+ * Touch: tapping a number opens its project directly.
+ */
 function MobileIndex({ onOpen }: { onOpen: (slug: string) => void }) {
   const t = useTranslations("ui");
   const [open, setOpen] = useState<Group | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
   const pathname = usePathname();
   const current = slugFromPath(pathname);
   const [pressed, setPressed] = useState<string | null>(null);
   const active = pressed ?? current;
+  const navRef = useRef<HTMLElement>(null);
+
+  // Each name's full width (--w), so it can grow from 0 to exactly that; re-measured once fonts load and on resize.
+  useEffect(() => {
+    const measure = () =>
+      navRef.current?.querySelectorAll<HTMLElement>(".m-name").forEach((el) => {
+        el.style.setProperty("--w", `${(el.firstElementChild as HTMLElement).offsetWidth}px`);
+      });
+    measure();
+    document.fonts?.ready.then(measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
 
   return (
-    <nav aria-label={t("projectsLabel")} className="flex flex-col" style={{ gap: 50 }}>
+    <nav ref={navRef} aria-label={t("projectsLabel")} className="flex flex-col" style={{ gap: 50 }}>
       {groups.map(({ name, projects: list }) => (
         <div key={name}>
           <button
@@ -415,16 +450,26 @@ function MobileIndex({ onOpen }: { onOpen: (slug: string) => void }) {
                   type="button"
                   translate="no"
                   aria-label={indexLine(p)}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(p.slug)}
+                  onPointerLeave={() => setHovered(null)}
+                  onFocus={() => setHovered(p.slug)}
+                  onBlur={() => setHovered(null)}
                   onClick={() => {
                     setPressed(p.slug);
                     onOpen(p.slug);
                   }}
-                  className={`text-serifs flex h-44 w-full cursor-pointer items-start justify-center whitespace-nowrap pt-15 ${
+                  className={`text-serifs index-line flex h-44 w-full cursor-pointer items-start justify-center whitespace-nowrap pt-15 ${
                     active === p.slug ? "text-active" : "text-muted"
                   }`}
                 >
                   {numberLabel(p)}
-                  {open === name && <span className="m-name-in">{" " + indexName(p)}</span>}
+                  <span
+                    className="m-name"
+                    aria-hidden
+                    data-revealed={open === name || hovered === p.slug || active === p.slug}
+                  >
+                    <span>{"\u00a0" + indexName(p)}</span>
+                  </span>
                 </button>
               </li>
             ))}

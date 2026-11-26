@@ -14,8 +14,8 @@ const OUT_MS = 200; // exits faster than entrances
  * DESKTOP / ABOUT (224:489). Fades in over whatever is showing (landing, gallery, open project);
  * everything in cols 2–5 is obscured by the frosted glass, the left column stays usable (ABOUT is blue).
  * - Portrait: col 2 on the ABOUT row (one row tall). Tagline: col 3. Text + downloads: col 4 (downloads at the row's bottom).
- * - ESC: col 2, midway between the name and the portrait. Click anywhere except text/image/links, ESC,
- *   ABOUT again or Escape closes it (fade).
+ * - ESC: col 2, midway between the name and the portrait. A click on any empty space (anywhere on the page,
+ *   left column included), ESC, ABOUT again or Escape closes it (fade); text, image and links keep it open.
  */
 export function AboutOverlay() {
   const { about, closeAbout } = useSiteUI();
@@ -54,7 +54,9 @@ export function AboutOverlay() {
     };
   }, [about, mounted]);
 
-  // Escape closes About first (before a project underneath).
+  // Escape — or a click on any empty space (the glass or the left column's empty space) — closes About.
+  // Text, the portrait, links and buttons (ABOUT, EMAIL, the clock…) keep it open; Escape closes About first,
+  // before a project underneath.
   useEffect(() => {
     if (!about) return;
     const onKey = (e: KeyboardEvent) => {
@@ -63,8 +65,19 @@ export function AboutOverlay() {
       e.stopImmediatePropagation();
       closeAbout();
     };
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0) return;
+      const t = e.target as Element;
+      if (t.closest("[data-about-keep], a, button, [data-overlay='language']")) return;
+      if (window.getSelection()?.toString()) return; // finishing a text selection isn't a click on empty space
+      closeAbout();
+    };
     window.addEventListener("keydown", onKey, { capture: true });
-    return () => window.removeEventListener("keydown", onKey, { capture: true });
+    document.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("keydown", onKey, { capture: true });
+      document.removeEventListener("click", onClick);
+    };
   }, [about, closeAbout]);
 
   if (!mounted) return null;
@@ -77,9 +90,6 @@ export function AboutOverlay() {
       aria-modal="false"
       aria-label={t("aboutTitle")}
       className="pointer-events-none fixed inset-0 z-50"
-      onClick={(e) => {
-        if (!(e.target as Element).closest("[data-about-keep]")) closeAbout();
-      }}
     >
       {/* Frosted "tracing paper" over cols 2–5 (the left column stays clear and usable). */}
       <div className="glass pointer-events-auto absolute inset-y-0 right-0" style={{ left: "calc(var(--col1) + var(--gap))" }} />

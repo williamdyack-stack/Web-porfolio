@@ -350,6 +350,16 @@ Older drafts "iPhone 14 & 15 Pro - 1 … 4" (224-559, 224-564, 224-579, 224-603)
 - Thumbnails (in project-number order, 11 tiles, 6 rows): THUMB / REIGER_LAMP, HUNTINGTON_TABLE, CANTILEVER_CHAIR, WORKMANS_SHELF, VESSEL, TEKNION_SEATING_JIG, UPCYCLE, MY_OCADU, TAPE_DISPENSER, CASTINGS, SKETCHES. Same order on desktop (3 columns, 4 rows, last row 2 tiles).
 - **Tap a thumbnail (confirmed 2026-11-25):** the tapped image grows to fill the width between the 20pt margins (353pt) and becomes that project's hero at the top of the content area; then the rest of the project content fades in below it (same 0.75 s delay as the normal mobile opening). The gallery stays underneath, behind the frosted glass (tracing-paper overlay). ESC returns to the gallery (reverse: content fades, image shrinks back into its tile).
 
+### Mobile — as built (step 6, 2026-11-25); values not in the brief, to confirm on a phone
+- Below 834px a separate mobile tree renders (both are in the server HTML and CSS shows the right one; after load only the matching one stays mounted). Positions are the iPhone-frame coordinates measured from `max(59px, env(safe-area-inset-top))`.
+- Top bar on the landing fades in over the first **80px** of scroll and stays until scroll position 0; returning part-way down from a project keeps it visible.
+- Overlay pages (menu, About, gallery, project) frost the landing with **80% white + 10px blur**; the landing stays pinned at its scroll position underneath and is restored on return.
+- `+` ⇄ `×`: 300ms rotation (`--ease-snap`); reduced motion swaps instantly. `+` appears with the bar (not at the very top of the landing, per IPHONE / LANDING).
+- Project opening: hero immediately; everything else fades in over 400ms after **0.75 s**. Closing zip: 250ms into the divider + 250ms out of it (≈0.5 s total).
+- Gallery tile → hero: 450ms growth, then the content's 0.75 s reveal; ESC fades the content (250ms) and shrinks the hero back into its tile (450ms).
+- Mobile grids (REIGER steps, TEKNION affordances) keep their columns, scaled to the 353pt column; rows stack. Mobile BACK TO TOP uses the IPHONE frame style (Content Body, underlined, black).
+- Mobile index: tapping a number opens that project directly (no hover on touch); group headers unravel names in place (centred).
+
 ### Mobile: still to confirm
 - Language picker on mobile: not designed yet.
 - Mobile gallery tap interaction: example to be supplied (see reminders).

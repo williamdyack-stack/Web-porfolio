@@ -36,7 +36,8 @@ export function AboutOverlay() {
     }
     ref.current.getAnimations().forEach((a) => a.cancel());
     ref.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: IN_MS, easing: SNAP });
-    escRef.current?.focus({ preventScroll: true });
+    // Move focus into About only when it was opened from the ABOUT link (keyboard users land on ESC).
+    if (document.activeElement?.closest("[data-overlay-trigger]")) escRef.current?.focus({ preventScroll: true });
   }, [about]);
 
   // Fade out, then unmount.
@@ -103,9 +104,15 @@ export function AboutOverlay() {
           </button>
         </div>
 
-        {/* IMAGE / PORTRAIT: col 2, ABOUT row, one row tall. */}
-        <div data-about-keep className="pointer-events-auto h-full w-max" style={{ gridColumn: 2, gridRow: 3 }}>
-          <ProjectMedia media={portrait} sizes="12vw" className="h-full" style={{ width: "auto" }} priority />
+        {/* IMAGE / PORTRAIT: col 2, ABOUT row, one row tall — but never wider than column 2 (narrow windows). */}
+        <div style={{ gridColumn: 2, gridRow: 3 }}>
+          <div
+            data-about-keep
+            className="pointer-events-auto"
+            style={{ width: `min(100%, calc(var(--row) * ${portrait.box[0]} / ${portrait.box[1]}))` }}
+          >
+            <ProjectMedia media={portrait} sizes="12vw" className="w-full" priority />
+          </div>
         </div>
 
         {/* "Industrial Designer based in Toronto": col 3, ABOUT line. */}

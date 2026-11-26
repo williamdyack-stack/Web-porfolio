@@ -4,6 +4,8 @@ import { ProjectPanel } from "@/components/project/ProjectPanel";
 import { AboutOverlay } from "@/components/site/AboutOverlay";
 import { EmailFlash } from "@/components/site/EmailFlash";
 import { LanguagePicker } from "@/components/site/LanguagePicker";
+import { MobileSite } from "@/components/mobile/MobileSite";
+import { Responsive } from "@/components/site/Responsive";
 import { SiteUIProvider } from "@/components/site/SiteUI";
 
 /**
@@ -21,9 +23,17 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       >
         {t("skipToProjects")}
       </a>
-      <Landing />
-      <ProjectPanel />
-      <AboutOverlay />
+      {/* Desktop/tablet (≥ 834px) vs mobile (< 834px: centred 393pt column). */}
+      <Responsive
+        desktop={
+          <>
+            <Landing />
+            <ProjectPanel />
+            <AboutOverlay />
+          </>
+        }
+        mobile={<MobileSite />}
+      />
       <LanguagePicker />
       <EmailFlash />
       {children}

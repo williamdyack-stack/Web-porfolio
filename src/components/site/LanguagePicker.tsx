@@ -84,7 +84,7 @@ export function LanguagePicker() {
         if (!(e.target as Element).closest("button")) leave();
       }}
     >
-      <div ref={listRef} className="pb-32" style={{ paddingTop: "var(--pad)" }}>
+      <div ref={listRef} className="lang-list pb-32">
         {LANGUAGES.map((l) => {
           const current = l.code === CURRENT;
           const blue = chosen ? chosen === l.code : current;
@@ -95,7 +95,7 @@ export function LanguagePicker() {
                 lang={l.code}
                 aria-current={current ? "true" : undefined}
                 onClick={() => leave(l.code)}
-                className={`text-lang-picker lang-option cursor-pointer text-left ${blue ? "text-active" : "text-ink"}`}
+                className={`lang-size lang-option cursor-pointer text-left ${blue ? "text-active" : "text-ink"}`}
                 data-current={current || undefined}
               >
                 {l.name}

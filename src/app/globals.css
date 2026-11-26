@@ -68,6 +68,17 @@
   /* Gallery: 33px below the banner line → top of ENGLISH (row 5); 4 square rows, never wider than cols 2–3. */
   --gal-h: calc(3 * (var(--row) + var(--gap)) - 33px);
   --cell: min(calc((var(--gal-h) - 3 * var(--gap)) / 4), calc((2 * var(--colw) - var(--gap)) / 3));
+
+  /* Mobile (iPhone frames, 393pt): y positions measured from the top of the frame, where the clock sits at
+     y 59 (the iPhone safe area). Expressed from --m-top so a real safe-area inset is respected. */
+  --m-top: max(59px, env(safe-area-inset-top));
+  --m-y-156: calc(var(--m-top) + 97px); /* name / project label */
+  --m-y-195: calc(var(--m-top) + 136px); /* ESC */
+  --m-y-228: calc(var(--m-top) + 169px); /* language picker */
+  --m-y-234: calc(var(--m-top) + 175px); /* divider */
+  --m-y-283: calc(var(--m-top) + 224px); /* first tap row */
+  --m-y-298: calc(var(--m-top) + 239px); /* first content line */
+  --m-y-180: calc(var(--m-top) + 121px); /* content fully hidden under the bar glass from here up */
 }
 
 /* Figma text styles */
@@ -103,7 +114,8 @@
 @utility text-email-flash-mobile {
   font-family: var(--font-sans);
   font-weight: 700;
-  font-size: calc(115 / 393 * 100vw);
+  /* 115/393 of the phone width; capped at 115px when the mobile column is centred in a wider window. */
+  font-size: min(calc(115 / 393 * 100vw), 115px);
   line-height: calc(96 / 115);
   letter-spacing: -0.04em;
 }
@@ -348,6 +360,89 @@ html:has([data-project-panel]) .landing-root {
 @media (hover: hover) and (pointer: fine) {
   .lang-option:not([data-current]):not(.text-active):hover {
     color: var(--color-muted);
+  }
+}
+
+/* ---------- Desktop / mobile switch (834px) ---------- */
+@media (max-width: 833px) {
+  .desktop-only {
+    display: none !important;
+  }
+}
+@media (min-width: 834px) {
+  .mobile-only {
+    display: none !important;
+  }
+}
+
+/* ---------- Mobile ---------- */
+/* Fixed layers line up with the centred 393pt column. */
+.m-fixed-col {
+  left: 50%;
+  width: min(393px, 100%);
+  transform: translateX(-50%);
+}
+/* Overlay pages: frosted "tracing paper" over the landing (it shows through as a soft shadow). */
+.m-frost {
+  z-index: 10;
+  background: rgb(255 255 255 / 0.8);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.m-landing ~ .relative {
+  z-index: 20;
+}
+/* Top bar glass: solid white down to ~10pt below the banner, fading to the frosted fill at the divider. */
+.m-bar-glass {
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  backdrop-filter: blur(var(--blur-glass));
+  background: linear-gradient(to bottom, var(--color-paper) var(--m-y-180), var(--color-diffuse) 100%);
+}
+/* "+" rotates 45° into "×". */
+.m-toggle {
+  transition: transform 300ms var(--ease-snap);
+}
+.m-toggle[data-crossed="true"] {
+  transform: rotate(45deg);
+}
+/* Project opening: the hero first; everything else fades in 0.75 s later. */
+.m-reveal {
+  animation: m-fade-in 400ms var(--ease-snap) 750ms both;
+}
+.m-name-in {
+  animation: m-fade-in 200ms var(--ease-snap) both;
+}
+@keyframes m-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-toggle {
+    transition: none;
+  }
+}
+/* EMAIL / COPIED on mobile: three blocks spread over the visible viewport, top and bottom bleeding off. */
+.m-flash {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: -21px;
+  height: calc(100dvh + 42px);
+}
+/* Language picker size/position: desktop 202px from the top padding; mobile 83px from just above the divider. */
+.lang-size {
+  @apply text-lang-picker;
+}
+.lang-list {
+  padding-top: var(--pad);
+}
+@media (max-width: 833px) {
+  .lang-size {
+    @apply text-lang-picker-mobile;
+  }
+  .lang-list {
+    padding-top: var(--m-y-228);
   }
 }
 

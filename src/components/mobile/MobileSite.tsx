@@ -62,27 +62,21 @@ export function MobileSite() {
           : "landing";
   const onLanding = page === "landing";
 
-  // --- Landing scroll: saved when an overlay page opens (the landing is pinned there underneath),
-  // restored exactly when it closes. The gallery's scroll is kept the same way around a project.
-  const [frozenAt, setFrozenAt] = useState<number | null>(null);
-  const [savedScroll, setSavedScroll] = useState({ landing: 0, gallery: 0 });
+  // --- Scroll. The landing never scrolls the page (the wheel scrolls itself, and the landing is fixed full-screen
+  // at all times), so opening an overlay changes nothing about its layout. The gallery's page scroll is kept
+  // around a project opened from it.
+  const [savedGallery, setSavedGallery] = useState(0);
   const [pagePrev, setPagePrev] = useState<Page>(page);
   if (page !== pagePrev) {
     setPagePrev(page);
     // Page changes only ever happen in the browser, so reading the scroll position here is safe.
-    if (pagePrev === "landing") {
-      setFrozenAt(window.scrollY);
-      setSavedScroll((v) => ({ ...v, landing: window.scrollY }));
-    }
-    if (pagePrev === "gallery" && page === "project") setSavedScroll((v) => ({ ...v, gallery: window.scrollY }));
-    if (page === "landing") setFrozenAt(null);
+    if (pagePrev === "gallery" && page === "project") setSavedGallery(window.scrollY);
   }
-  // Pressing the name (goHome): close the menu (even when already on "/") and land at the top of the list.
+  // Pressing the name (goHome): close the menu (even when already on "/"); the wheel resets itself to (001).
   const [lastHome, setLastHome] = useState(ui.homeId);
   if (ui.homeId !== lastHome) {
     setLastHome(ui.homeId);
     setMenuOpen(false);
-    setSavedScroll((v) => ({ ...v, landing: 0 }));
   }
   const prevPage = useRef<Page>(page);
   const projectFrom = useRef<"landing" | "gallery">("landing");
@@ -92,10 +86,9 @@ export function MobileSite() {
     prevPage.current = page;
     if (prev === page) return;
     // The landing wheel keeps its own scroll position (it stays mounted underneath the overlays).
-    if (page === "landing") window.scrollTo(0, savedScroll.landing);
-    else if (page === "gallery" && prev === "project") window.scrollTo(0, savedScroll.gallery);
-    else window.scrollTo(0, 0);
-  }, [page, savedScroll]);
+    const to = page === "gallery" && prev === "project" ? savedGallery : 0;
+    if (window.scrollY !== to) window.scrollTo(0, to);
+  }, [page, savedGallery]);
 
   // --- Top bar: always shown, the landing included — the wheel always has lines passing under the divider
   // (William 2026-11-26; replaces the scroll-linked fade of brief §2 on the landing).
@@ -450,11 +443,8 @@ export function MobileSite() {
         className="m-landing"
         aria-hidden={!onLanding || undefined}
         inert={!onLanding}
-        style={
-          frozenAt !== null
-            ? { position: "fixed", top: -frozenAt, left: "50%", width: "min(393px, 100%)", transform: "translateX(-50%)" }
-            : undefined
-        }
+        // Always fixed full-screen in the centred 393pt column: opening "+" / About / a project never re-lays it out.
+        style={{ position: "fixed", top: 0, left: "50%", width: "min(393px, 100%)", transform: "translateX(-50%)" }}
       >
         <MobileWheel
           wheelRef={indexRef}

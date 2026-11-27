@@ -105,7 +105,11 @@ export function MobileSite() {
   const [growing, setGrowing] = useState<{ media: Media[]; from: Rect; to: Rect; reverse?: boolean } | null>(null);
 
   /** ESC on a project: zip into the divider, then the landing (or gallery) emerges from it. */
+  const closingProject = useRef(false);
   const closeProject = useCallback(async () => {
+    if (closingProject.current) return;
+    closingProject.current = true;
+    setTimeout(() => (closingProject.current = false), 800);
     const back = projectFrom.current === "gallery" ? "/gallery" : "/";
     const content = contentRef.current;
     if (back === "/gallery" && content) {
@@ -363,21 +367,6 @@ export function MobileSite() {
     else setMenuOpen(false);
   };
 
-  // Menu: a tap on empty space closes it (links, buttons and the language picker don't).
-  const closeMenuRef = useRef(closeMenu);
-  useEffect(() => {
-    closeMenuRef.current = closeMenu;
-  });
-  useEffect(() => {
-    if (page !== "menu") return;
-    const onClick = (e: MouseEvent) => {
-      if ((e.target as Element).closest("a, button, [data-overlay='language']")) return;
-      closeMenuRef.current();
-    };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
-  }, [page]);
-
   useLayoutEffect(() => {
     if (page !== "menu" || !menuDrop.current) return;
     const from = menuDrop.current;
@@ -418,20 +407,49 @@ export function MobileSite() {
     } else if (page === "gallery") ui.setView("list");
   };
 
-  // About: a tap on empty space closes it, like ESC (back to the Menu). The portrait, text and links don't.
-  const onEscRef = useRef(onEsc);
+  /**
+   * Dead space (William 2026-11-26): on every mobile overlay page (menu, About, gallery, project) a tap anywhere that
+   * isn't content closes it and goes back to the contents page: the menu springs up, About and the gallery close to
+   * the index, a project closes like ESC (to the index, or to the gallery it was opened from).
+   * Content that never closes: links, buttons, images/videos, text, the language picker.
+   * Uses pointerdown/up, not click: iOS Safari doesn't fire click for taps on non-interactive areas. A tap must start
+   * and end on dead space without moving (a scroll ends in pointercancel / moves), so scrolling never closes anything.
+   */
+  const deadSpace = useRef<() => void>(() => {});
   useEffect(() => {
-    onEscRef.current = onEsc;
+    deadSpace.current = () => {
+      if (page === "menu") closeMenu();
+      else if (page === "about") {
+        ui.closeAbout();
+        if (pathname !== "/" && pathname !== "/about") router.push("/", { scroll: false });
+      } else if (page === "gallery") ui.setView("list");
+      else if (page === "project") closeProject();
+    };
   });
   useEffect(() => {
-    if (page !== "about") return;
-    const onClick = (e: MouseEvent) => {
-      const t = e.target as Element;
-      if (t.closest("a, button, figure, [data-overlay='language']")) return;
-      onEscRef.current();
+    if (page === "landing") return;
+    const CONTENT = "a, button, input, img, video, picture, figure, svg, p, h1, h2, h3, figcaption, [data-overlay]";
+    let down: { x: number; y: number; id: number } | null = null;
+    const isDead = (t: EventTarget | null) => t instanceof Element && !t.closest(CONTENT);
+    const onDown = (e: PointerEvent) => {
+      down = e.isPrimary && e.button === 0 && isDead(e.target) ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null;
     };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    const onUp = (e: PointerEvent) => {
+      const d = down;
+      down = null;
+      if (!d || e.pointerId !== d.id || !isDead(e.target)) return;
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
+      deadSpace.current();
+    };
+    const onCancel = () => (down = null);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("pointerup", onUp);
+    document.addEventListener("pointercancel", onCancel);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("pointerup", onUp);
+      document.removeEventListener("pointercancel", onCancel);
+    };
   }, [page]);
 
   const banner = page === "project" && project ? indexLine(project) : "WILLIAM_WALLACE_DYACK";

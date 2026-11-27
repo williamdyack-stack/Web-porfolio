@@ -376,6 +376,19 @@ html:has([data-project-panel]) .landing-root {
 }
 
 /* ---------- Mobile ---------- */
+/* Nothing on a mobile page may pan or shift it sideways (iOS Safari pans the whole page if anything pokes past the
+   edge, e.g. the cut-off language-picker words); the scrollbar's space is reserved so tall and short pages (a project
+   vs the menu) never shift the centred column on browsers with classic scrollbars. `clip`, not `hidden`, so it
+   doesn't create a scroll container. */
+@media (max-width: 833px) {
+  html {
+    overflow-x: clip;
+    scrollbar-gutter: stable;
+  }
+  body {
+    overflow-x: clip;
+  }
+}
 /* Fixed layers line up with the centred 393pt column. */
 .m-fixed-col {
   left: 50%;

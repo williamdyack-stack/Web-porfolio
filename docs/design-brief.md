@@ -1,6 +1,6 @@
 # Portfolio site: layout rules, interactions and open fixes
 
-Figma file: Website-Upodate (wBXRXVeidpnCyt6UiJszqh). Last updated 2026-11-25.
+Figma file: Website-Upodate (wBXRXVeidpnCyt6UiJszqh). Last updated 2026-11-26.
 This is the brief to hand Claude Code alongside the Figma links.
 
 > **⚠ Before sending to Claude Code:** go through "Reminders before handoff" at the bottom of this note first.
@@ -206,7 +206,7 @@ Confirmed by William 2026-11-25.
 - **About:** fades in 300ms / out 200ms (`--ease-snap`). Frosted glass covers cols 2–5; the left column stays clear and usable. Opened from the landing or gallery it has its own URL (`/about`); opened over a project it doesn't change the URL (the project's link stays). Escape closes About first, before any project underneath. Downloads use the site link colours (grey → black → blue, per "Link states"), not black as drawn in Figma.
 - **List ⇄ gallery:** list out 300ms, grid in 400ms (and back), both `--ease-snap`, clipped at the barrier; open groups stay open. `/gallery` has its own URL; opening a project from the gallery keeps the gallery beside it, and closing returns to `/gallery`. Gallery cells follow the window height (137.7px at 1440 × 1117) and are capped so the grid never runs into cols 4–5. Hover label/thumbnail swap is instant; on touch screens the whole tile is the link.
 - **EMAIL:** one hard blink, on for 280ms (reduced motion: 900ms soft fade). If the clipboard isn't available, EMAIL opens a `mailto:` link instead.
-- **Language picker:** UI only until step 8 — choosing a language turns it blue and slides the list off (400ms) but doesn't switch locale yet. 日本語 uses the system Japanese font until the `ppg2ylf` kit is loaded on `ja` pages.
+- **Language picker:** choosing a language turns it blue, slides the list off (400ms) and switches locale (see "Language / translation"; originally UI-only in step 5, working since the next-intl commit). 日本語 uses the `ppg2ylf` kit on `ja` pages.
 
 ## Gallery view (GALLERY VIEW_GRID frame, 213-171)
 - GALLERY_GRID: starts 24px below the bottom of WILLIAM_WALLACE_DYACK and ends level with the top of ENGLISH (does not sit on the page grid rows). Left edge on grid col 2.
@@ -313,11 +313,11 @@ Older drafts "iPhone 14 & 15 Pro - 1 … 4" (224-559, 224-564, 224-579, 224-603)
 
 ### Navigation map (mobile)
 - Landing (project index) → tap **+** → Menu (+ rotates to ×).
-- Menu → tap **×** → back to Landing (× rotates back to +).
+- Menu → tap **×** or empty space → back to Landing (× rotates back to +; the menu springs up, the frost fades off).
 - Menu → tap **ABOUT** → About page. The top-right stays **×**.
 - About → tap **ESC** → back to Menu. About → tap **×** → back to Landing.
 - Menu → tap **EMAIL** → copies address + "EMAIL COPIED" flash (see EMAIL section).
-- Menu → tap **LANGUAGE** → language picker (not designed yet).
+- Menu → tap **LANGUAGE** → language picker (IPHONE / LANGUAGE_OPEN, 274-361; see "Language / translation").
 - Menu → tap **GALLERY** → mobile gallery (IPHONE / GALLERY).
 - Gallery → tap a **thumbnail** → that project opens (see section 6).
 - Landing → scroll the wheel; the project in the focal slot is active (blue) → tap it → that project's content page (see 5). Tapping any other line first scrolls it into the slot (see 1). No hover thumbnails on mobile.
@@ -333,7 +333,7 @@ Older drafts "iPhone 14 & 15 Pro - 1 … 4" (224-559, 224-564, 224-579, 224-603)
 **Supersedes the IPHONE / LANDING frame's collapsed, tap-to-unravel list.** The mobile index is a vertical scroll wheel like Apple's timer picker. Desktop/tablet (≥ 834px) is unchanged.
 - **Always on screen:** the clock, `+`, the name (WILLIAM_WALLACE_DYACK, centred, y 156), and the top bar glass + divider (y 234). The bar no longer fades in with scrolling on the landing (see §2).
 - **The wheel** fills the visible screen (`100dvh`) and scrolls on its own; the page itself doesn't scroll on the landing. It uses native CSS scroll snapping (`scroll-snap-type: y mandatory`) and scrolls continuously: a flick can travel across several lines, then settles on one.
-- **Focal slot:** a fixed line **centred between the divider and the bottom of the visible screen**: y = (234 + visible height) / 2, ≈ y 446–492 on an iPhone 15 Pro depending on Safari's bars (y 477 at a 720pt viewport). It is the snap point (`scroll-padding-top` = the divider line, rows `scroll-snap-align: center`). Top/bottom padding on the wheel lets (001) and (011) reach the slot.
+- **Focal slot (moved up by William 2026-11-26 — the gap under the name was too large):** a fixed line **115pt below the divider (y ≈ 349)**. At rest the DOMESTICS header's text sits on the first-content line (y 298) with (001) right under it in the slot; scrolled mid-list, the upper half of the drum tucks up behind the bar glass. It is the snap point (rows `scroll-snap-align: start`, `scroll-padding-top` = slot − half a row). Top/bottom padding on the wheel lets (001) and (011) reach the slot. *(Superseded: slot centred between the divider and the bottom of the screen.)*
 - **Only the line in the slot shows its name** (amended by William 2026-11-26). Every other line shows just its number, e.g. "(002)". When a project reaches the slot (turns blue), its name **unravels out of the number** with the same interaction as the earlier mobile index: the name grows from width 0 to its own width (300ms `--ease-spring`, opacity 300ms `--ease-out`), sliding out from −0.75em, and the centred line re-centres as it widens. When the line leaves the slot, the name ravels back in (200ms `--ease-out`). Reduced motion: the name fades only. Centred 44pt tap rows; Serifs style.
 - **Group headers** (DOMESTICS, SOLUTIONS, EXPLORATION) stay as black labels between their projects, with 50pt between groups. They **don't snap**: they scroll past the slot. Tapping a header scrolls its group's first project into the slot.
 - **Active state:** the project in the slot is the active one: **blue (`active`)**, the same as the desktop active line. It is active the moment it lands, with no tap needed. The other lines are grey (`muted`). The colour changes over 200ms on `--ease-snap`.
@@ -351,6 +351,8 @@ Older drafts "iPhone 14 & 15 Pro - 1 … 4" (224-559, 224-564, 224-579, 224-603)
 
 ### 3. Menu (IPHONE / MENU)
 - "+" **rotates 45° into an ×** when pressed (animated). The × means "tap again to close": tapping × rotates back to + and returns to the Landing (project index).
+- **Opening the menu (revised by William 2026-11-26):** on tapping "+", the "+" turns to "×" straight away and the index wheel **goes behind the frosted glass**: the frost overlay fades in over it (250ms `--ease-snap`). **Then** the menu **drops down from the divider line** into place with **the same spring as the name unravel** (300ms `--ease-spring`, opacity 300ms `--ease-out`; it overshoots slightly and settles). The menu stays invisible until the frost is in, so the wheel never flashes. From a project or the gallery (already frosted), their content and ESC fade out first (200ms), then the menu drops. Reduced motion: frost fades in, then the menu fades in (200ms). *(Replaces the earlier "zip into the divider" version, which glitched.)*
+- **Closing the menu (William 2026-11-26):** by tapping **×** or **any empty space** (links, buttons and the language picker don't close it). It is the opening in reverse: the "×" turns back to "+" straight away, the menu **springs back up into the divider line** (same spring, 300ms `--ease-spring`, fading out on `--ease-snap`), **then** the frost fades off the wheel (250ms). Over a project or the gallery the menu closes to the landing. Reduced motion: the menu fades out, then the frost fades out (200ms each).
 - While open, the project index is replaced by the site menu (MENU), centred, black: ABOUT, EMAIL, LANGUAGE, GALLERY — 44pt tap rows, 14pt apart, first text at y 298. Same top bar (clock, ×, name, divider). No ESC on the menu (× closes it).
 - On desktop the third item reads ENGLISH; on mobile it reads LANGUAGE.
 - EMAIL, LANGUAGE: see the site-wide rules above.
@@ -390,8 +392,7 @@ Older drafts "iPhone 14 & 15 Pro - 1 … 4" (224-559, 224-564, 224-579, 224-603)
 - Mobile index: ~~tapping a number opens that project directly; group headers unravel names in place~~. Replaced 2026-11-26 by the scroll wheel (§1). Values chosen by Claude Code, to confirm on a phone: drum radius 2.75 rows (121pt), perspective 2.2 × radius, edge opacity 0.2, colour change 200ms; tap-to-slot 300–900ms on `--ease-snap`. Constants `RADIUS_ROWS`, `PERSPECTIVE`, `EDGE_OPACITY`. Built as `MobileWheel` in `src/components/mobile/MobileSite.tsx`, with `.m-wheel` CSS in `globals.css`.
 
 ### Mobile: still to confirm
-- Language picker on mobile: not designed yet.
-- Mobile gallery tap interaction: example to be supplied (see reminders).
+- Nothing outstanding in the design. Both earlier items are done: the mobile language picker (IPHONE / LANGUAGE_OPEN, 274-361) and the gallery tap behaviour (§6). The "as built" values above still need checking on a real phone.
 
 ### Critical: safe areas and browser bars (do not let content hide behind them)
 - **iPhone safe areas (14 Pro / 15 Pro):** top 59pt (status bar + Dynamic Island), bottom 34pt (home indicator). Older notched iPhones: top 44–47pt.

@@ -105,6 +105,8 @@ export function MobileSite() {
   const indexRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [zipIn, setZipIn] = useState(false);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const frostRef = useRef<HTMLDivElement>(null);
   const [growing, setGrowing] = useState<{ media: Media[]; from: Rect; to: Rect; reverse?: boolean } | null>(null);
 
   /** ESC on a project: zip into the divider, then the landing (or gallery) emerges from it. */
@@ -227,18 +229,127 @@ export function MobileSite() {
   }, []);
 
   // --- Toggle (+ / ×): × on the menu and About; + elsewhere.
-  const crossed = page === "menu" || page === "about";
+  const [opening, setOpening] = useState(false); // "+" turns to "×" on tap, while the content fades away
+  const [closing, setClosing] = useState(false); // "×" turns back to "+" on tap, while the menu springs up
+  const crossed = (page === "menu" && !closing) || page === "about" || opening;
   const onToggle = () => {
     if (page === "menu") {
-      setMenuOpen(false);
-      if (pathname !== "/") router.push("/", { scroll: false });
+      closeMenu();
     } else if (page === "about") {
       ui.closeAbout();
       if (pathname !== "/" && pathname !== "/about") router.push("/", { scroll: false });
     } else {
-      setMenuOpen(true);
+      openMenu();
     }
   };
+
+  /**
+   * "+" (William 2026-11-26): the content goes behind the frosted glass, then the menu drops down from the divider
+   * with the same spring as the name unravel. From the landing the frost fades in over the wheel; from a project /
+   * the gallery (already frosted) their content fades out first. The "+" turns to "×" on tap.
+   */
+  const menuDrop = useRef<"landing" | "overlay" | null>(null);
+  const fadingOut = useRef(false);
+  const openMenu = async () => {
+    if (fadingOut.current) return;
+    if (onLanding) {
+      menuDrop.current = "landing";
+      setMenuOpen(true);
+      return;
+    }
+    fadingOut.current = true;
+    setOpening(true);
+    const els = [overlayRef.current, escRef.current].filter(Boolean) as HTMLElement[];
+    await Promise.all(
+      els.map((el) =>
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: SNAP, fill: "forwards" }).finished.catch(() => {}),
+      ),
+    );
+    fadingOut.current = false;
+    menuDrop.current = "overlay";
+    setOpening(false);
+    setMenuOpen(true);
+  };
+
+  /**
+   * Closing the menu (× or a tap on empty space) reverses the opening: the menu springs back up into the divider
+   * line (same spring), then the frost fades off the wheel. Ends on the landing.
+   */
+  const closingRef = useRef(false);
+  const closeMenu = async () => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    setClosing(true);
+    const menu = overlayRef.current;
+    const reduced = reducedMotion();
+    if (menu) {
+      menu.getAnimations().forEach((a) => a.finish());
+      const first = (menu.firstElementChild as HTMLElement | null) ?? menu;
+      const dy = dividerY() - first.getBoundingClientRect().top;
+      const css = getComputedStyle(document.documentElement);
+      const spring = css.getPropertyValue("--ease-spring").trim() || "cubic-bezier(0.34, 1.35, 0.64, 1)";
+      const anims = reduced
+        ? [menu.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: SNAP, fill: "forwards" })]
+        : [
+            menu.animate([{ transform: "none" }, { transform: `translateY(${dy}px)` }], { duration: 300, easing: spring, fill: "forwards" }),
+            menu.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: SNAP, fill: "forwards" }),
+          ];
+      await Promise.all(anims.map((a) => a.finished.catch(() => {})));
+    }
+    await frostRef.current
+      ?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 200 : 250, easing: SNAP, fill: "forwards" })
+      .finished.catch(() => {});
+    closingRef.current = false;
+    setClosing(false);
+    // Over a project / the gallery the menu closes to the landing; the navigation closes the menu itself.
+    if (pathname !== "/") router.push("/", { scroll: false });
+    else setMenuOpen(false);
+  };
+
+  // Menu: a tap on empty space closes it (links, buttons and the language picker don't).
+  const closeMenuRef = useRef(closeMenu);
+  useEffect(() => {
+    closeMenuRef.current = closeMenu;
+  });
+  useEffect(() => {
+    if (page !== "menu") return;
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest("a, button, [data-overlay='language']")) return;
+      closeMenuRef.current();
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [page]);
+
+  useLayoutEffect(() => {
+    if (page !== "menu" || !menuDrop.current) return;
+    const from = menuDrop.current;
+    menuDrop.current = null;
+    const menu = overlayRef.current;
+    menu?.getAnimations().forEach((a) => a.cancel()); // the faded-out project content's fill
+    const reduced = reducedMotion();
+    // 1. The wheel goes behind the frosted glass.
+    const frostMs = from === "landing" ? 250 : 0;
+    if (frostMs) frostRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: frostMs, easing: SNAP });
+    if (!menu) return;
+    // 2. Then the menu drops down out of the divider line (held invisible until then: fill "backwards").
+    if (reduced) {
+      menu.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: frostMs, easing: SNAP, fill: "backwards" });
+      return;
+    }
+    const css = getComputedStyle(document.documentElement);
+    const spring = css.getPropertyValue("--ease-spring").trim() || "cubic-bezier(0.34, 1.35, 0.64, 1)";
+    const easeOut = css.getPropertyValue("--ease-out").trim() || "cubic-bezier(0.23, 1, 0.32, 1)";
+    const first = (menu.firstElementChild as HTMLElement | null) ?? menu; // the wrapper starts at the page top
+    const dy = dividerY() - first.getBoundingClientRect().top; // menu's top starts on the divider line
+    menu.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], {
+      duration: 300,
+      delay: frostMs,
+      easing: spring,
+      fill: "backwards",
+    });
+    menu.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: frostMs, easing: easeOut, fill: "backwards" });
+  }, [page]);
 
   const onEsc = () => {
     if (page === "project") closeProject();
@@ -294,8 +405,8 @@ export function MobileSite() {
       {/* ---------- Overlay pages (frosted over the landing) ---------- */}
       {!onLanding && (
         <>
-          <div className="m-frost pointer-events-none fixed inset-0" aria-hidden />
-          <div className="relative px-20" style={{ paddingTop: "var(--m-y-298)" }}>
+          <div ref={frostRef} className="m-frost pointer-events-none fixed inset-0" aria-hidden />
+          <div ref={overlayRef} className="relative px-20" style={{ paddingTop: "var(--m-y-298)" }}>
             {page === "menu" && (
               <MobileMenu
                 onAbout={() => {
@@ -420,6 +531,10 @@ const ROW = 44;
 /** The drum: a radius of RADIUS_ROWS rows (a small, tight wheel — ~4–5 lines visible each side of the slot),
  *  seen through a perspective of PERSPECTIVE × radius. Rows fade to EDGE_OPACITY as they turn away. */
 const RADIUS_ROWS = 2.75;
+/** Focal slot, below the divider: at rest the DOMESTICS header's text sits on the first-content line (y 298,
+ *  64pt below the divider; its 44pt row starts 15pt higher) with (001) right under it in the slot (y ≈ 349).
+ *  Scrolled mid-list, the top of the drum tucks up behind the bar glass. */
+const SLOT_BELOW_DIVIDER = 64 - 15 + ROW + ROW / 2;
 const PERSPECTIVE = 2.2;
 const EDGE_OPACITY = 0.2;
 
@@ -428,8 +543,7 @@ const easeSnap = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3
 
 /**
  * IPHONE / LANDING index as a scroll wheel (William 2026-11-26), like Apple's timer picker.
- * The 11 projects snap (CSS scroll snap) into a focal slot centred between the divider and the bottom of the
- * visible screen; the line in the slot is blue (active) and only it unravels its name — the others show their number.
+ * The 11 projects snap (CSS scroll snap) into a focal slot just below the divider (y ≈ 349); the line in the slot is blue (active) and only it unravels its name — the others show their number.
  * Group headers stay as black labels that scroll past the slot without snapping (50pt between groups).
  * Rows sit on a 3D drum: each row's layout distance from the slot is an arc length on a cylinder, so it is drawn
  * at R·sinθ, pushed back by R(1 − cosθ) and tilted by θ (scroll-linked). Reduced motion: flat, fade only.
@@ -453,7 +567,7 @@ function MobileWheel({
   const tween = useRef(0);
 
   /** The slot's centre, measured inside the wheel (the wheel's top is the top of the screen). */
-  const focal = useCallback(() => (dividerY() + (wheelRef.current?.clientHeight ?? 0)) / 2, [wheelRef]);
+  const focal = useCallback(() => dividerY() + SLOT_BELOW_DIVIDER, []);
   const rowOf = useCallback(
     (slug: string) => wheelRef.current?.querySelector<HTMLElement>(`[data-wheel-item="${slug}"]`) ?? null,
     [wheelRef],
@@ -572,7 +686,7 @@ function MobileWheel({
   }, [rowOf, scrollToRow, update, wheelRef]);
 
   return (
-    <div ref={wheelRef} className="m-wheel">
+    <div ref={wheelRef} className="m-wheel" style={{ "--m-slot": `${SLOT_BELOW_DIVIDER}px` } as React.CSSProperties}>
       <nav id="projects" aria-label={t("projectsLabel")} className="flex flex-col" style={{ gap: 50 }}>
         {groups.map(({ name, projects: list }) => (
           <div key={name}>

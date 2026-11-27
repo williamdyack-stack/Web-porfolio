@@ -410,25 +410,26 @@ html:has([data-project-panel]) .landing-root {
   animation: m-fade-in 400ms var(--ease-snap) 750ms both;
 }
 /* Mobile index wheel (William 2026-11-26): an Apple-timer-style picker filling the visible screen.
-   Projects snap into a focal slot centred between the divider and the bottom of the screen (100dvh);
-   the padding lets (001) and (011) reach it. Group headers don't snap. */
+   Projects snap into a focal slot --m-slot below the divider (set from MobileWheel: at rest DOMESTICS sits on
+   the first-content line, y 298, with (001) under it in the slot); the padding lets (001) and (011) reach it.
+   Group headers don't snap. */
 .m-wheel {
   position: relative;
   height: 100dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-snap-type: y mandatory;
-  scroll-padding-top: var(--m-y-234); /* snapport = below the divider, so "center" = the focal slot */
+  scroll-padding-top: calc(var(--m-y-234) + var(--m-slot) - 22px); /* a snapped row's top = slot − half a row */
   scrollbar-width: none;
   /* (001) sits under its 44pt header: header + half a row above the slot */
-  padding-top: calc((var(--m-y-234) + 100dvh) / 2 - 66px);
-  padding-bottom: calc((100dvh - var(--m-y-234)) / 2 - 22px);
+  padding-top: calc(var(--m-y-234) + var(--m-slot) - 66px);
+  padding-bottom: max(0px, calc(100dvh - var(--m-y-234) - var(--m-slot) - 22px));
 }
 .m-wheel::-webkit-scrollbar {
   display: none;
 }
 .m-wheel-item {
-  scroll-snap-align: center;
+  scroll-snap-align: start;
   transition: color 200ms var(--ease-snap);
 }
 /* Drum transform is set per frame from the scroll position (scroll-linked, no transition). */

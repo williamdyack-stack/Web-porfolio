@@ -3,11 +3,14 @@ import { routing, type Locale } from "@/i18n/routing";
 
 export const SITE_NAME = "William Wallace Dyack";
 
-/**
- * Absolute base for share-image and alternate URLs. Set SITE_URL (e.g. https://example.com) once the domain is
- * known; without it Next uses the Vercel production URL on Vercel, or localhost in development.
- */
-export const metadataBase = process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined;
+/** The live domain (William 2026-11-26). SITE_URL overrides it (e.g. for a staging domain). */
+export const SITE_URL = "https://wwd.design";
+
+/** Absolute base for share-image, canonical and alternate URLs. */
+export const metadataBase = new URL(process.env.SITE_URL || SITE_URL);
+
+/** Share image for pages without their own (landing, About, Gallery, 404): the name on white (npm run make:og). */
+const DEFAULT_IMAGE = { url: "/images/og/default.jpg", alt: SITE_NAME };
 
 /** URL of `path` (starting with "/") in a locale: English unprefixed, the others prefixed (localePrefix "as-needed"). */
 export function localePath(locale: Locale, path: string) {
@@ -32,8 +35,8 @@ export const OG_LOCALE: Record<Locale, string> = { en: "en_CA", fr: "fr_CA", de:
 type Share = { locale: Locale; path: string; title: string; description: string; image?: { url: string; alt: string } };
 
 /** Alternates + Open Graph + Twitter card for one page (child metadata replaces these objects whole, so build them here). */
-export function pageMetadata({ locale, path, title, description, image }: Share): Metadata {
-  const images = image ? [{ url: image.url, width: 1200, height: 630, alt: image.alt }] : undefined;
+export function pageMetadata({ locale, path, title, description, image = DEFAULT_IMAGE }: Share): Metadata {
+  const images = [{ url: image.url, width: 1200, height: 630, alt: image.alt }];
   return {
     alternates: alternates(locale, path),
     openGraph: {
@@ -45,6 +48,6 @@ export function pageMetadata({ locale, path, title, description, image }: Share)
       locale: OG_LOCALE[locale],
       images,
     },
-    twitter: { card: image ? "summary_large_image" : "summary", title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }

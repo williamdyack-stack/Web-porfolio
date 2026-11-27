@@ -416,8 +416,10 @@ html:has([data-project-panel]) .landing-root {
 .m-wheel {
   position: relative;
   height: 100dvh;
+  overflow-x: hidden; /* vertical only: the drum's 3D rows must never make it pan sideways */
   overflow-y: auto;
   overscroll-behavior: contain;
+  touch-action: pan-y;
   scroll-snap-type: y mandatory;
   scroll-padding-top: calc(var(--m-y-234) + var(--m-slot) - 22px); /* a snapped row's top = slot − half a row */
   scrollbar-width: none;

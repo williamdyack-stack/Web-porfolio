@@ -23,6 +23,8 @@ const rectOf = (r: DOMRect): Rect => ({ left: r.left, top: r.top, width: r.width
 /** Gallery ⇄ project hand-off (tile grows into the hero / hero shrinks back into its tile). */
 let pendingGrow: { slug: string; from: Rect } | null = null;
 let pendingShrink: { slug: string; from: Rect } | null = null;
+/** Wheel → project hand-off: where the tapped line sat (viewport centre y) when it was opened. */
+let pendingRise: { slug: string; fromY: number } | null = null;
 
 /**
  * Mobile layout (below 834px): a 393pt column centred in the window (20pt margins).
@@ -206,6 +208,68 @@ export function MobileSite() {
     if (grow && grow.slug === project.slug && hero && !reducedMotion()) {
       hero.style.visibility = "hidden";
       setGrowing({ media: [project.thumb], from: grow.from, to: rectOf(hero.getBoundingClientRect()) });
+    }
+  }, [page, project]);
+
+  /**
+   * Wheel → project (William 2026-11-26): the tapped line rises from the slot into the header, replacing
+   * WILLIAM_WALLACE_DYACK (which fades up and out); the landing goes behind the frosted glass; the content fades
+   * down into view, staggered. Movement on --ease-snap (on-screen move), entrances on --ease-out; all WAAPI
+   * (compositor) so it stays smooth while the route loads. Reduced motion: fades only.
+   */
+  const [nameOut, setNameOut] = useState(false);
+  const nameOutRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    if (page !== "project" || !project) return;
+    const rise = pendingRise;
+    pendingRise = null;
+    if (!rise || rise.slug !== project.slug) return;
+    const reduced = reducedMotion();
+    const easeOut = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim() || "cubic-bezier(0.23, 1, 0.32, 1)";
+    const MOVE = 400;
+
+    // 1. The line rises from the slot into the header.
+    const label = bannerRef.current?.querySelector<HTMLElement>("[data-banner-label]");
+    if (label) {
+      const r = label.getBoundingClientRect();
+      const dy = rise.fromY - (r.top + r.height / 2);
+      if (reduced) label.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: SNAP });
+      else label.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: MOVE, easing: SNAP });
+    }
+    // The wheel's own copy of the line stays hidden while it travels (it's behind the glass afterwards).
+    const row = indexRef.current?.querySelector<HTMLElement>(`[data-wheel-item="${rise.slug}"]`);
+    row?.animate([{ opacity: 0 }, { opacity: 0 }], { duration: MOVE });
+    // The name it replaces fades up and out.
+    const name = nameOutRef.current;
+    const nameAnim = name?.animate(
+      reduced
+        ? [{ opacity: 1 }, { opacity: 0 }]
+        : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-8px)" }],
+      { duration: 200, easing: easeOut, fill: "forwards" },
+    );
+    nameAnim?.finished.then(() => setNameOut(false), () => {});
+    if (!nameAnim) setNameOut(false);
+
+    // 2. The landing goes behind the frosted glass.
+    frostRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: SNAP });
+
+    // 3. ESC and the content fade down into view (only what's on screen is staggered; the rest just shows).
+    // ESC waits until the rising line has passed its row (≈ 320ms), so the two never overlap.
+    escRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: reduced ? 0 : 320, easing: easeOut, fill: "backwards" });
+    const content = contentRef.current;
+    if (!content) return;
+    const items = [...content.querySelectorAll<HTMLElement>("[data-m-hero], .m-reveal")];
+    let n = 0;
+    for (const el of items) {
+      el.getAnimations().forEach((a) => a.cancel()); // replaces the default 0.75 s m-reveal fade
+      if (el.getBoundingClientRect().top > window.innerHeight) continue;
+      el.animate(
+        reduced
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }],
+        { duration: 300, delay: 150 + n * 50, easing: easeOut, fill: "backwards" },
+      );
+      n++;
     }
   }, [page, project]);
 
@@ -395,8 +459,10 @@ export function MobileSite() {
         <MobileWheel
           wheelRef={indexRef}
           resetKey={ui.homeId}
-          onOpen={(s) => {
+          onOpen={(s, fromY) => {
             projectFrom.current = "landing";
+            pendingRise = { slug: s, fromY };
+            setNameOut(true);
             router.push(`/projects/${s}`, { scroll: false });
           }}
         />
@@ -471,9 +537,16 @@ export function MobileSite() {
         {/* The page's h1: the name, or the open project's index line. */}
         <h1 ref={bannerRef} className="absolute inset-x-0 flex justify-center" style={{ top: "var(--m-y-156)" }}>
           {page === "project" ? (
-            <span className="text-serifs whitespace-nowrap text-active" translate="no">
-              {banner}
-            </span>
+            <>
+              <span data-banner-label className="text-serifs whitespace-nowrap text-active" translate="no">
+                {banner}
+              </span>
+              {nameOut && (
+                <span ref={nameOutRef} aria-hidden className="text-serifs absolute whitespace-nowrap text-ink" translate="no">
+                  WILLIAM_WALLACE_DYACK
+                </span>
+              )}
+            </>
           ) : (
             <NameButton className="pointer-events-auto text-ink" />
           )}
@@ -555,7 +628,7 @@ function MobileWheel({
   wheelRef,
   resetKey,
 }: {
-  onOpen: (slug: string) => void;
+  onOpen: (slug: string, fromY: number) => void;
   wheelRef: React.RefObject<HTMLDivElement | null>;
   resetKey: number;
 }) {
@@ -573,39 +646,50 @@ function MobileWheel({
     [wheelRef],
   );
 
+  /**
+   * Geometry cache: rows, their layout centres, the slot and the reduced-motion flag are measured once (mount,
+   * resize, fonts) — never per frame. Per scroll frame the wheel only reads scrollTop and writes transforms, so
+   * there are no forced layouts and the drum keeps up with the finger.
+   */
+  const geo = useRef<{ rows: HTMLElement[]; centres: number[]; slugs: (string | undefined)[]; focal: number; reduced: boolean } | null>(null);
+  const measureGeo = useCallback(() => {
+    const wheel = wheelRef.current;
+    if (!wheel) return null;
+    const rows = [...wheel.querySelectorAll<HTMLElement>("[data-wheel-row]")];
+    geo.current = {
+      rows,
+      centres: rows.map(centreOf),
+      slugs: rows.map((el) => el.dataset.wheelItem),
+      focal: focal(),
+      reduced: reducedMotion(),
+    };
+    return geo.current;
+  }, [focal, wheelRef]);
+
   // Place every row on the drum by its distance from the slot, and make the nearest project the active one.
   const update = useCallback(() => {
     const wheel = wheelRef.current;
-    if (!wheel) return;
-    const f = focal();
+    const g = geo.current ?? measureGeo();
+    if (!wheel || !g) return;
+    const top = wheel.scrollTop;
     const r = ROW * RADIUS_ROWS;
-    const reduced = reducedMotion();
-    let best: string | null = null;
+    const persp = Math.round(r * PERSPECTIVE);
+    let best: string | undefined;
     let bestD = Infinity;
-    wheel.querySelectorAll<HTMLElement>("[data-wheel-row]").forEach((el) => {
-      const d = centreOf(el) - wheel.scrollTop - f;
-      const theta = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, d / r)); // arc length → angle
-      const facing = Math.cos(theta); // 1 in the slot, 0 edge-on
-      el.style.opacity = String(EDGE_OPACITY + (1 - EDGE_OPACITY) * facing);
-      if (reduced) {
-        el.style.transform = "";
-      } else {
-        const dy = r * Math.sin(theta) - d; // drawn at R·sinθ instead of its flat position
-        const dz = r * (facing - 1); // turned away = further back
-        el.style.transform = `perspective(${Math.round(r * PERSPECTIVE)}px) translateY(${dy.toFixed(1)}px) translateZ(${dz.toFixed(1)}px) rotateX(${(-theta).toFixed(4)}rad)`;
-      }
-      el.style.visibility = Math.abs(d / r) >= Math.PI / 2 ? "hidden" : "";
-      const slug = el.dataset.wheelItem;
+    for (let i = 0; i < g.rows.length; i++) {
+      const d = g.centres[i] - top - g.focal;
+      placeOnDrum(g.rows[i], d, r, persp, g.reduced);
+      const slug = g.slugs[i];
       if (slug && Math.abs(d) < bestD) {
         bestD = Math.abs(d);
         best = slug;
       }
-    });
+    }
     if (best && best !== activeRef.current) {
       activeRef.current = best;
       setActive(best);
     }
-  }, [focal, wheelRef]);
+  }, [measureGeo, wheelRef]);
 
   /** Bring a row into the slot: eased on --ease-snap (snap paused while it runs); instant with reduced motion. */
   const scrollToRow = useCallback(
@@ -614,7 +698,7 @@ function MobileWheel({
       if (!wheel) return;
       cancelAnimationFrame(tween.current);
       const max = wheel.scrollHeight - wheel.clientHeight;
-      const to = Math.max(0, Math.min(centreOf(el) - focal(), max));
+      const to = Math.max(0, Math.min(centreOf(el) - (geo.current?.focal ?? focal()), max));
       const from = wheel.scrollTop;
       if (instant || reducedMotion() || Math.abs(to - from) < 1) {
         wheel.style.scrollSnapType = "";
@@ -656,34 +740,38 @@ function MobileWheel({
         el.style.setProperty("--w", `${(el.firstElementChild as HTMLElement).offsetWidth}px`);
       });
     measure();
-    document.fonts?.ready.then(measure);
+    document.fonts?.ready.then(() => {
+      measure();
+      measureGeo();
+      update();
+    });
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [wheelRef]);
+  }, [measureGeo, update, wheelRef]);
 
-  // Scroll → re-measure each frame; resize (Safari's bars change the visible height) → keep the active line in the slot.
+  // Scroll → update in the same frame (scroll events already fire once per frame; a rAF hop would lag a frame).
+  // Resize (Safari's bars change the visible height) / reduced-motion change → re-measure, keep the active line in the slot.
   useEffect(() => {
     const wheel = wheelRef.current;
     if (!wheel) return;
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(update);
-    };
     const onResize = () => {
+      measureGeo();
       const el = rowOf(activeRef.current);
       if (el) scrollToRow(el, true);
     };
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    measureGeo();
     update();
-    wheel.addEventListener("scroll", onScroll, { passive: true });
+    wheel.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", onResize);
+    mq.addEventListener("change", onResize);
     return () => {
-      cancelAnimationFrame(raf);
       cancelAnimationFrame(tween.current);
-      wheel.removeEventListener("scroll", onScroll);
+      wheel.removeEventListener("scroll", update);
       window.removeEventListener("resize", onResize);
+      mq.removeEventListener("change", onResize);
     };
-  }, [rowOf, scrollToRow, update, wheelRef]);
+  }, [measureGeo, rowOf, scrollToRow, update, wheelRef]);
 
   return (
     <div ref={wheelRef} className="m-wheel" style={{ "--m-slot": `${SLOT_BELOW_DIVIDER}px` } as React.CSSProperties}>
@@ -716,7 +804,8 @@ function MobileWheel({
                       onClick={(e) => {
                         // detail 0 = keyboard / assistive tech: open straight away.
                         if (isActive || e.detail === 0) {
-                          onOpen(p.slug);
+                          const r = e.currentTarget.getBoundingClientRect();
+                          onOpen(p.slug, r.top + 15 + 7); // the text line's centre (15pt top padding, 14pt line)
                           return;
                         }
                         scrollToRow(e.currentTarget);
@@ -740,6 +829,22 @@ function MobileWheel({
       </nav>
     </div>
   );
+}
+
+/** Draw one wheel row on the drum, `d` px (layout) from the slot: arc length → angle θ; at R·sinθ, R(1 − cosθ) back,
+ *  tilted by θ, fading as it turns away; hidden past 90°. Reduced motion: flat (fade only). */
+function placeOnDrum(el: HTMLElement, d: number, r: number, persp: number, reduced: boolean) {
+  const theta = d / r;
+  if (Math.abs(theta) >= Math.PI / 2) {
+    el.style.visibility = "hidden";
+    return;
+  }
+  el.style.visibility = "";
+  const facing = Math.cos(theta); // 1 in the slot, 0 edge-on
+  el.style.opacity = String(EDGE_OPACITY + (1 - EDGE_OPACITY) * facing);
+  el.style.transform = reduced
+    ? ""
+    : `perspective(${persp}px) translate3d(0, ${(r * Math.sin(theta) - d).toFixed(1)}px, ${(r * (facing - 1)).toFixed(1)}px) rotateX(${(-theta).toFixed(4)}rad)`;
 }
 
 /** A row's centre in the wheel's scrolling content (layout position — ignores the drum transforms;
